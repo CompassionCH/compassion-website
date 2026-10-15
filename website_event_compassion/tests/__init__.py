@@ -5,3 +5,4 @@ from . import test_registration_closure
 from . import test_portal_signup_url
 from . import test_profile_picture_original
 from . import test_public_photo
+from . import test_fundraiser_source
