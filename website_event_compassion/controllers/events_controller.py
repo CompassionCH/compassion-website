@@ -97,13 +97,19 @@ class EventsController(Controller):
             .sudo()
             .translate_selection_strings("emergency_relation_type")
         )
+        # German writes the day with a dot: "10. April 2027"
+        lang = event.env.lang or "en_US"
+        date_pattern = "d. MMMM yyyy" if lang.startswith("de") else "dd MMMM yyyy"
         return {
             "event": event,
-            "start_date": event.get_date("start_date", "dd MMMM yyyy"),
-            "end_date": event.get_date("end_date", "dd MMMM yyyy"),
+            "start_date": event.get_date("start_date", date_pattern),
+            "end_date": event.get_date("end_date", date_pattern),
             "additional_title": _("- Registration"),
             "titles": titles,
             "relation_types": relation_types,
+            # Visitors cannot read the theme (ir.module.module)
+            "muskathlon_theme": request.website.sudo().theme_id.name
+            == "theme_muskathlon",
             "main_object": event,
         }
 

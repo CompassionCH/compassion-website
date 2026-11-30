@@ -113,7 +113,10 @@
           t-value="'%s – %s' % (event.get_date('start_date', 'dd.MM.yyyy'), info_end_date)"
         />
       </t>
-      <div id="wrap" class="o_event_page">
+      <div
+        id="wrap"
+        t-attf-class="o_event_page #{'o_event_page_muskathlon' if muskathlon_theme else ''}"
+      >
         <t t-call="website_event_compassion.event_header" />
         <!-- Event description -->
         <div class="container event_compassion">
@@ -152,8 +155,8 @@
                   <span class="o_event_info_label">Date</span>
                   <span class="o_event_info_value" t-esc="info_dates" />
                 </div>
-                <t t-if="event.type == 'tour'">
-                  <!-- Lines from the trip's setup, then the Trip Planner's lines -->
+                <t>
+                  <!-- Lines from the event's setup, then the Trip Planner's lines -->
                   <div
                     t-foreach="event.get_page_info_lines()"
                     t-as="info_line"

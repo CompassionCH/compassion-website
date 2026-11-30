@@ -222,3 +222,14 @@ class TestEventPage(TransactionCase):
         wizard.open_event()
         self.assertEqual(event.odoo_event_id.seats_min, 6)
         self.assertEqual(event.odoo_event_id.seats_max, 20)
+
+    def test_non_trip_keeps_free_side_info(self):
+        """Muskathlon pages show the calculated lines, and their side info
+        stays free HTML (not split into lines)."""
+        self.odoo_event.write({"seats_limited": True, "seats_max": 30})
+        self.event.write(
+            {"type": "sport", "website_side_info": "<p>Flights: Not included</p>"}
+        )
+        labels = [line[0] for line in self.event.get_page_info_lines()]
+        self.assertIn("Number of participants", labels)
+        self.assertNotIn("Flights", labels)

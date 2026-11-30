@@ -211,7 +211,7 @@ $o-event-error: #a50f25;
 }
 
 .o_event_info_label {
-  color: $text-muted;
+  color: $gray-700;
   white-space: nowrap;
 }
 
@@ -223,7 +223,7 @@ $o-event-error: #a50f25;
 
 .o_event_info_note {
   display: block;
-  color: $text-muted;
+  color: $gray-700;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.3;
@@ -250,15 +250,61 @@ $o-event-error: #a50f25;
   }
 }
 
-/* Blocks other modules add to the list (Muskathlon sports). */
+/* Blocks other modules add to the list (Muskathlon sports): after the
+   label/value rows, which stay one block. */
+.o_event_info {
+  display: flex;
+  flex-direction: column;
+}
+
 .o_event_info > .container {
+  order: 1;
   margin: 0 !important;
   padding: 12px 0;
   border-top: 1px solid $border-color;
 }
 
 .o_event_side_info {
-  margin-top: 28px;
+  margin-top: 24px;
+}
+
+/* Muskathlon theme: o-color-2 is a light grey there, values take the body
+   text colour. */
+.o_event_page_muskathlon .o_event_info_value {
+  color: var(--o-cc2-text);
+}
+
+.o_event_page_muskathlon .o_event_facts .o_event_label {
+  color: $gray-700;
+}
+
+/* The sports heading looks like the card's other section label. */
+.o_event_info > .container > p {
+  margin-bottom: 8px;
+  color: $gray-700;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Rich side info (website editor blocks) lines up with the rows above:
+   no outer padding of its own inside the card. */
+.o_event_side_info > :first-child {
+  margin-top: 0;
+  padding-top: 0 !important;
+}
+
+.o_event_side_info > :last-child {
+  margin-bottom: 0;
+  padding-bottom: 0 !important;
+}
+
+.o_event_side_info .container,
+.o_event_side_info .container-fluid {
+  max-width: none;
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .o_event_description {

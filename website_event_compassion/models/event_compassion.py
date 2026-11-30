@@ -251,13 +251,15 @@ class EventCompassion(models.Model):
         )
 
     def get_page_info_lines(self):
-        """All lines of the trip page's information list after the date: the
-        calculated ones, then the ones typed by the Trip Planner.
+        """All lines of the event page's information list after the date: the
+        calculated ones, then, on trips, the ones typed by the Trip Planner.
+        Other events (Muskathlon) show their side info as free HTML instead.
         :return: list of (label, value, note) tuples
         """
-        return self.get_info_lines() + [
-            (label, value, "") for label, value in self.get_side_info_lines()
-        ]
+        lines = self.get_info_lines()
+        if self.type == "tour":
+            lines += [(label, value, "") for label, value in self.get_side_info_lines()]
+        return lines
 
     def _get_trip_languages(self, odoo_event):
         """Languages of the trip, named in the page language."""
