@@ -57,6 +57,7 @@
                     for="o4ncri99nhhm"
                   >
                     <span class="s_website_form_label_content">Title</span>
+                    <span class="s_website_form_mark">*</span>
                   </label>
                   <div class="col-sm">
                     <select
@@ -131,7 +132,7 @@
                     class="col-form-label col-sm-auto s_website_form_label "
                     for="ocdmg56xg7v5"
                   >
-                    <span class="s_website_form_label_content">Firstname</span>
+                    <span class="s_website_form_label_content">First name</span>
                     <span class="s_website_form_mark">*</span>
                   </label>
                   <div class="col-sm">
@@ -155,7 +156,7 @@
                     class="col-form-label col-sm-auto s_website_form_label "
                     for="oz3xasz9xdxe"
                   >
-                    <span class="s_website_form_label_content">Lastname</span>
+                    <span class="s_website_form_label_content">Last name</span>
                     <span class="s_website_form_mark">*</span>
                   </label>
                   <div class="col-sm">
@@ -646,7 +647,11 @@
                       name="profile_picture"
                       required="true"
                       id="o14flcr1033kb"
+                      aria-describedby="pictureHelpBlock"
                     />
+                    <small id="pictureHelpBlock" class="form-text text-muted">
+                      At least 1200 px on the long side and 800 px on the short side, landscape or portrait. The long side can be at most twice the short side.
+                    </small>
                   </div>
                 </div>
               </div>

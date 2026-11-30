@@ -76,6 +76,7 @@
     "assets": {
         "web.assets_frontend": [
             "website_event_compassion/static/src/scss/event_compassion_website.scss",
+            "website_event_compassion/static/src/js/registration_form_errors.esm.js",
             "website_event_compassion/static/src/js/registration_form_page.esm.js",
             "website_event_compassion/static/src/js/donation_form.esm.js",
         ],

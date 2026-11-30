@@ -111,6 +111,17 @@ msgstr ""
 "</small>"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid ""
+"<small id=\"pictureHelpBlock\" class=\"form-text text-muted\">\n"
+"                      At least 1200 px on the long side and 800 px on the short side, landscape or portrait. The long side can be at most twice the short side.\n"
+"                    </small>"
+msgstr ""
+"<small id=\"pictureHelpBlock\" class=\"form-text text-muted\">\n"
+"                      Mindestens 1200 px auf der langen und 800 px auf der kurzen Seite, Hoch- oder Querformat. Die lange Seite darf höchstens doppelt so lang sein wie die kurze.\n"
+"                    </small>"
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.my_event_details
 msgid "<span class=\"me-2\">Fundraising</span>"
 msgstr "<span class=\"me-2\">Fundraising</span>"
@@ -278,7 +289,7 @@ msgstr "<span class=\"s_website_form_label_content\">Veranstaltung</span>"
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
-"<span class=\"s_website_form_label_content\">Firstname</span>\n"
+"<span class=\"s_website_form_label_content\">First name</span>\n"
 "                    <span class=\"s_website_form_mark\">*</span>"
 msgstr ""
 "<span class=\"s_website_form_label_content\">Vorname</span>\n"
@@ -300,7 +311,7 @@ msgstr ""
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
-"<span class=\"s_website_form_label_content\">Lastname</span>\n"
+"<span class=\"s_website_form_label_content\">Last name</span>\n"
 "                    <span class=\"s_website_form_mark\">*</span>"
 msgstr ""
 "<span class=\"s_website_form_label_content\">Nachname</span>\n"
@@ -383,8 +394,12 @@ msgstr ""
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
-msgid "<span class=\"s_website_form_label_content\">Title</span>"
-msgstr "<span class=\"s_website_form_label_content\">Anrede</span>"
+msgid ""
+"<span class=\"s_website_form_label_content\">Title</span>\n"
+"                    <span class=\"s_website_form_mark\">*</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Anrede</span>\n"
+"                    <span class=\"s_website_form_mark\">*</span>"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.participant_page
@@ -614,6 +629,12 @@ msgid ""
 msgstr ""
 "Wähle eine Vorlage, um Tickets, Mitteilungen, Beschreibungen und andere "
 "Felder automatisch auszufüllen."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Choose…"
+msgstr "Bitte wählen…"
 
 #. module: website_event_compassion
 #. odoo-javascript
@@ -1753,9 +1774,39 @@ msgid "Phone"
 msgstr "Telefon"
 
 #. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please add a picture."
+msgstr "Bitte füge ein Bild hinzu."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please choose an option."
+msgstr "Bitte wähle eine Option."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please enter a valid email address."
+msgstr "Bitte gib eine gültige E-Mail-Adresse ein."
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_donation
 msgid "Please enter an amount."
 msgstr "Bitte gib einen Betrag ein."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please fill in this field."
+msgstr "Bitte fülle dieses Feld aus."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please tick this box."
+msgstr "Bitte kreuze dieses Kästchen an."
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__portal_signup_url

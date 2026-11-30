@@ -1,3 +1,7 @@
+/* Compassion dark red for errors and required marks: readable on white and
+   on the light panels (Bootstrap's $danger is too light on sand). */
+$o-event-error: #a50f25;
+
 /* Square crop for the participant portraits in the participants list. */
 .square-container {
   position: relative;
@@ -453,7 +457,7 @@
 }
 
 .o_event_reg_form .s_website_form_mark {
-  color: $danger;
+  color: $o-event-error;
   font-size: inherit;
 }
 
@@ -567,12 +571,43 @@
   font-weight: 600;
 }
 
-.o_event_check_field.o_has_error .form-check-input {
-  border-color: $danger;
+/* Errors (T3687) */
+.o_event_field_error {
+  margin-top: 6px;
+  color: $o-event-error;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.o_event_check_field.o_has_error label {
-  color: $danger;
+.o_event_check label .o_event_field_error {
+  font-size: 14px;
+}
+
+.o_event_reg_form .o_has_error .form-control,
+.o_event_reg_form .o_has_error .form-select,
+.o_event_reg_form .o_has_error .input-group-text,
+.o_event_check_field.o_has_error .form-check-input {
+  border-color: $o-event-error;
+  background-image: none;
+}
+
+/* Odoo's summary next to the submit button, in the same red. */
+.o_event_reg_form #s_website_form_result,
+.o_event_reg_form #s_website_form_result .text-danger {
+  color: $o-event-error !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.o_event_reg_form .o_has_error .form-control:focus,
+.o_event_reg_form .o_has_error .form-select:focus {
+  box-shadow: 0 0 0 3px rgba($o-event-error, 0.2);
+}
+
+/* Scrolling to the first error keeps its label clear of the sticky header. */
+.o_event_reg_form .s_website_form_field {
+  scroll-margin-top: calc(var(--o-event-header-height, 0px) + 24px);
 }
 
 .o_event_reg_form .s_website_form_submit {
