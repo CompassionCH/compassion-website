@@ -1,0 +1,607 @@
+/* Square crop for the participant portraits in the participants list. */
+.square-container {
+  position: relative;
+  width: 100%;
+  padding-bottom: 100%;
+}
+
+.square-img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Height of the event cover banner. */
+.py-250 {
+  padding-top: 12vh;
+  padding-bottom: 12vh;
+}
+
+/* ------------------------------------------------------------------ */
+/* Event page (T3687). Colours come from the website palette only     */
+/* (--o-color-N, o_cc classes), so that every theme keeps its colours. */
+/* ------------------------------------------------------------------ */
+.o_event_page {
+  /* The banner uses 100vw: never let the scrollbar width scroll the page. */
+  overflow-x: clip;
+}
+
+.o_event_page .container {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 640px) {
+  .o_event_page .container {
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+}
+
+/* Short bar under centred headings. */
+.o_event_bar {
+  width: 48px;
+  height: 3px;
+  margin: 16px auto;
+  background-color: currentColor;
+  opacity: 0.6;
+}
+
+/* 1. Banner, as wide as the screen even on boxed websites. */
+.o_event_banner {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 80px 0 72px;
+  text-align: center;
+}
+
+.o_event_banner_content > * {
+  max-width: 768px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.o_event_banner .o_event_eyebrow {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.o_event_banner .o_event_title {
+  margin: 0 auto 4px;
+  max-width: none;
+  color: inherit;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.1;
+  hyphens: auto;
+}
+
+.o_event_banner .o_event_dates {
+  margin-bottom: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.o_event_banner .o_event_bar {
+  margin: 18px auto;
+}
+
+.o_event_banner .o_event_intro,
+.o_event_banner .o_event_intro p {
+  font-size: 20px;
+}
+
+.o_event_banner .o_event_intro p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 639.98px) {
+  .o_event_banner {
+    padding: 48px 0;
+  }
+
+  .o_event_banner .o_event_title {
+    font-size: 33px;
+  }
+
+  .o_event_banner .o_event_dates,
+  .o_event_banner .o_event_intro,
+  .o_event_banner .o_event_intro p {
+    font-size: 18px;
+  }
+}
+
+/* 2. and 3. Left card with the facts, right column with the texts. */
+.o_event_main {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  padding: 56px 0 80px;
+}
+
+@media (max-width: 1023.98px) {
+  .o_event_main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 0 56px;
+  }
+}
+
+.o_event_facts {
+  position: sticky;
+  top: 24px;
+  padding: 32px;
+  border: 1px solid $border-color;
+  border-radius: 0;
+}
+
+@media (max-width: 1023.98px) {
+  .o_event_facts {
+    position: static;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .o_event_facts {
+    padding: 24px 20px;
+  }
+}
+
+.o_event_facts .o_event_label {
+  margin-bottom: 8px;
+  color: var(--o-color-2);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.o_event_facts .o_event_progress {
+  height: 12px;
+  border: 1px solid $gray-500;
+  border-radius: 99px;
+  background-color: #fff;
+}
+
+.o_event_facts .o_event_amount {
+  font-size: 16px;
+}
+
+.o_event_actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.o_event_funds + .o_event_actions {
+  margin-top: 20px;
+}
+
+.o_event_facts > .o_event_actions:first-child {
+  margin-top: 0;
+}
+
+.o_event_btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.o_event_info {
+  margin-top: 28px;
+  border-bottom: 1px solid $border-color;
+}
+
+.o_event_info_row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid $border-color;
+  font-size: 16px;
+}
+
+.o_event_info_label {
+  color: $text-muted;
+  white-space: nowrap;
+}
+
+.o_event_info_value {
+  color: var(--o-color-2);
+  font-weight: 600;
+  text-align: right;
+}
+
+.o_event_info_note {
+  display: block;
+  color: $text-muted;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.o_event_info_value:only-child {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+
+/* Narrow phones: label on top, value under it. */
+@media (max-width: 399.98px) {
+  .o_event_info_row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .o_event_info_label {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .o_event_info_value {
+    text-align: left;
+  }
+}
+
+/* Blocks other modules add to the list (Muskathlon sports). */
+.o_event_info > .container {
+  margin: 0 !important;
+  padding: 12px 0;
+  border-top: 1px solid $border-color;
+}
+
+.o_event_side_info {
+  margin-top: 28px;
+}
+
+.o_event_description {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.o_event_description + .o_event_photo {
+  margin-top: 32px;
+}
+
+.o_event_description > p:first-child {
+  color: var(--o-color-2);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.o_event_photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* 4. Participants, full width under the two columns. */
+.o_event_participants {
+  padding: 56px 0;
+  border-top: 1px solid $border-color;
+}
+
+.o_event_page h2.o_event_section_title {
+  margin-bottom: 0;
+  color: var(--o-color-2);
+  font-size: 33px;
+  text-align: center;
+}
+
+.o_event_section_title + .o_event_bar {
+  margin: 16px auto 32px;
+  color: var(--o-color-2);
+}
+
+.o_event_participants_grid {
+  --bs-gutter-x: 28px;
+  --bs-gutter-y: 28px;
+}
+
+@media (max-width: 767.98px) {
+  .o_event_participants_grid {
+    --bs-gutter-x: 16px;
+    --bs-gutter-y: 16px;
+  }
+}
+
+.o_event_participants .card {
+  height: 100%;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.o_event_participants .square-container {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.o_event_participants .square-container .square-img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  transform: none;
+  object-fit: cover;
+}
+
+/* 5) Participant barometers: same visible track as the left card. */
+.o_event_participants .progress {
+  height: 12px;
+  border: 1px solid $gray-500;
+  border-radius: 99px;
+  background-color: #fff;
+}
+
+.o_event_participants .card-body {
+  padding: 10px 0 0;
+}
+
+/* Donate (main action) and View profile under each participant. */
+.o_event_participant_actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.o_event_participant_actions .btn {
+  white-space: nowrap;
+}
+
+/* 5. Registration section and form. */
+.o_event_registration {
+  padding: 80px 0;
+}
+
+.o_event_registration .o_event_section_title + .o_event_bar {
+  margin: 16px auto 12px;
+}
+
+.o_event_section_subtitle {
+  max-width: 640px;
+  margin: 0 auto 40px;
+  color: $text-muted;
+  text-align: center;
+}
+
+.o_event_form_card {
+  max-width: 896px;
+  margin: 0 auto;
+  padding: 48px;
+  border-radius: 0;
+  background-color: #fff;
+  color: var(--o-cc1-text);
+}
+
+@media (max-width: 639.98px) {
+  .o_event_registration {
+    padding: 48px 0;
+  }
+
+  .o_event_form_card {
+    padding: 24px 16px;
+  }
+}
+
+.o_event_reg_form .s_website_form_rows > h3 {
+  margin: 40px 0 4px;
+  padding-top: 32px;
+  border-top: 1px solid $border-color;
+  color: var(--o-color-2);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.o_event_reg_form .s_website_form_rows > h3:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.o_event_reg_form .s_website_form_rows > .row {
+  --bs-gutter-x: 24px;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 20px;
+}
+
+.o_event_reg_form .s_website_form_rows > .row > .s_website_form_field {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+/* Two columns from 640px, one on phones (also for Muskathlon's fields). */
+.o_event_reg_form .s_website_form_field.col-lg-6 {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .o_event_reg_form .s_website_form_field.col-lg-6 {
+    width: 50%;
+  }
+}
+
+.o_event_reg_form .s_website_form_field.s_website_form_dnone {
+  display: none;
+}
+
+/* Label above the field. */
+.o_event_reg_form .s_website_form_field > .row {
+  display: block;
+  margin: 0;
+}
+
+.o_event_reg_form .s_website_form_field > .row > * {
+  width: auto !important;
+  padding: 0;
+}
+
+.o_event_reg_form .s_website_form_label {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--o-color-2);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.o_event_reg_form .s_website_form_mark {
+  color: $danger;
+  font-size: inherit;
+}
+
+.o_event_reg_form .form-control,
+.o_event_reg_form .form-select,
+.o_event_reg_form select.form-control {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid $gray-400;
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--o-cc1-text);
+  font-size: 17px;
+}
+
+.o_event_reg_form textarea.form-control {
+  min-height: 96px;
+}
+
+.o_event_reg_form .form-control::placeholder {
+  color: $text-muted;
+}
+
+.o_event_reg_form .form-control:focus,
+.o_event_reg_form .form-select:focus {
+  border-color: var(--o-color-1);
+  box-shadow:
+    0 0 0 1px var(--o-color-1),
+    0 0 0 4px rgba($primary, 0.15);
+}
+
+.o_event_reg_form .input-group .form-control {
+  border-radius: 6px 0 0 6px;
+}
+
+.o_event_reg_form .input-group-text {
+  border-color: $gray-400;
+  border-radius: 0 6px 6px 0;
+  background-color: #fff;
+}
+
+.o_event_reg_form input[type="file"].form-control {
+  line-height: 26px;
+}
+
+.o_event_reg_form input[type="file"].form-control::file-selector-button {
+  color: var(--o-cc1-text);
+}
+
+.o_event_reg_form .form-text {
+  font-size: 14px;
+}
+
+/* 6. Ticks: the box is level with the first line of its text. */
+.o_event_check {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.o_event_check .form-check-input {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 1px solid $gray-600;
+  border-radius: 6px;
+  background-color: #fff;
+  cursor: pointer;
+}
+
+.o_event_check .form-check-input:checked {
+  border-color: var(--o-color-1);
+  background-color: var(--o-color-1);
+}
+
+.o_event_check .form-check-input:focus {
+  box-shadow: 0 0 0 3px rgba($primary, 0.25);
+}
+
+.o_event_check label {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.o_event_check label b {
+  color: var(--o-color-2);
+  font-weight: 600;
+}
+
+.o_event_agreements {
+  padding: 6px 20px;
+  border-radius: 0;
+}
+
+.o_event_agreements .o_event_check_field {
+  padding: 14px 0;
+}
+
+.o_event_agreements .o_event_check_field + .o_event_check_field {
+  border-top: 1px solid $border-color;
+}
+
+.o_event_agreements a {
+  font-weight: 600;
+}
+
+.o_event_check_field.o_has_error .form-check-input {
+  border-color: $danger;
+}
+
+.o_event_check_field.o_has_error label {
+  color: $danger;
+}
+
+.o_event_reg_form .s_website_form_submit {
+  margin-top: 32px;
+  text-align: center;
+}
+
+.o_event_reg_form .o_event_submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 448px;
+  min-height: 56px;
+  margin: 0 auto;
+}
+
+/* Participants centred under their heading: an incomplete row sits in the
+   middle. */
+.o_event_participants_grid {
+  justify-content: center;
+}
+
+/* Form section headings centred at every width. */
+.o_event_reg_form .s_website_form_rows > h3 {
+  text-align: center;
+}
+
+/* Outline button on the card's light background: white fill for contrast. */
+.o_event_facts .btn-outline-primary:not(:hover):not(:focus):not(:active) {
+  background-color: var(--o-color-4);
+}

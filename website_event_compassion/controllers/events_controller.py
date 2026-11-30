@@ -99,8 +99,8 @@ class EventsController(Controller):
         )
         return {
             "event": event,
-            "start_date": event.get_date("start_date", "dd MMMM YYYY"),
-            "end_date": event.get_date("end_date", "dd MMMM YYYY"),
+            "start_date": event.get_date("start_date", "dd MMMM yyyy"),
+            "end_date": event.get_date("end_date", "dd MMMM yyyy"),
             "additional_title": _("- Registration"),
             "titles": titles,
             "relation_types": relation_types,

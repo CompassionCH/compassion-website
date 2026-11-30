@@ -11,6 +11,9 @@ from datetime import datetime
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# Languages a trip can be held in, in the order the trip page lists them.
+TRIP_LANGUAGES = ["fr_CH", "de_DE", "it_IT", "en_US"]
+
 
 class Event(models.Model):
     _inherit = ["event.event", "translatable.model", "mail.activity.mixin"]
@@ -39,6 +42,22 @@ class Event(models.Model):
         default=1000,
         help="This sets how much the barometer of the participant will be "
         "raised when a sponsorship is made for him.",
+    )
+    # Shown in the information list of the trip page (T3687)
+    seats_min = fields.Integer("Minimum participants", help="Shown on the trip page.")
+    website_language_ids = fields.Many2many(
+        "res.lang",
+        "event_event_website_lang_rel",
+        "event_id",
+        "lang_id",
+        string="Languages",
+        domain=[("code", "in", TRIP_LANGUAGES)],
+        help="Languages of the trip, shown on the trip page.",
+    )
+    registration_deadline = fields.Date(
+        "Registration closure",
+        help="Shown on the trip page. Registrations close automatically after "
+        "this date.",
     )
     registration_open = fields.Boolean(compute="_compute_registration_open")
     registration_closed = fields.Boolean(compute="_compute_registration_closed")
@@ -81,14 +100,18 @@ class Event(models.Model):
         for event in self:
             start_date = event.date_begin
             event.registration_open = (
-                event.stage_id == event_announced and datetime.now() < start_date
+                event.stage_id == event_announced
+                and datetime.now() < start_date
+                and not event._registration_deadline_passed()
             )
 
     def _compute_registration_closed(self):
         event_ended = self.env.ref("event.event_stage_done")
         for event in self:
             event.registration_closed = (
-                event.stage_id == event_ended or event.date_begin < datetime.now()
+                event.stage_id == event_ended
+                or event.date_begin < datetime.now()
+                or event._registration_deadline_passed()
             )
 
     def _compute_registration_not_started(self):
@@ -98,6 +121,14 @@ class Event(models.Model):
             event.registration_not_started = (
                 event.stage_id in (new, booked) and datetime.now() < event.date_begin
             )
+
+    def _registration_deadline_passed(self):
+        """Registrations stay open on the closure day itself."""
+        self.ensure_one()
+        return bool(
+            self.registration_deadline
+            and fields.Date.context_today(self) > self.registration_deadline
+        )
 
     def _compute_registration_full(self):
         for event in self:

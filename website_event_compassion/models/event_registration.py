@@ -147,6 +147,19 @@ class EventRegistration(models.Model):
     criminal_record = fields.Binary(
         related="partner_id.criminal_record", readonly=False
     )
+    # Ticked by the participant on the website registration form. The date of
+    # the agreement is the creation date of the registration.
+    fundraising_effort_agreed = fields.Boolean(
+        "Agreed to the fundraising effort",
+        help="The participant ticked on the registration form that they will do "
+        "their best to raise funds, knowing that taking part does not depend on "
+        "reaching the fundraising goal.",
+    )
+    criminal_record_extract_agreed = fields.Boolean(
+        "Agreed to provide a criminal record extract",
+        help="The participant ticked on the registration form that they will "
+        "provide a criminal record extract for child protection purposes.",
+    )
     medical_survey_id = fields.Many2one(
         "survey.user_input", "Medical survey", compute="_compute_surveys"
     )
