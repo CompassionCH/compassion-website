@@ -154,3 +154,40 @@ class Event(models.Model):
             return self.feedback_survey_id.action_result_survey()
         else:
             raise UserError(_("There is no feedback survey to print"))
+
+    def _get_trip_price_ticket(self, on_date):
+        """The trip price ticket that applies on a date. A trip can have
+        several prices (e.g. a lower one for early registrations), each sold
+        between its ticket's registration start and end.
+        :param on_date: date
+        :return: event.event.ticket record, empty if no price applies
+        """
+        self.ensure_one()
+        trip_price = self.env.ref(
+            "website_event_compassion.product_template_trip_price"
+        )
+        tickets = self.event_ticket_ids.filtered(
+            lambda t: t.product_id.product_tmpl_id == trip_price
+        )
+        if len(tickets) > 1:
+            tickets = tickets.filtered(
+                lambda t: (
+                    self._local_date(t.start_sale_datetime)
+                    if t.start_sale_datetime
+                    else on_date
+                )
+                <= on_date
+                <= (
+                    self._local_date(t.end_sale_datetime)
+                    if t.end_sale_datetime
+                    else on_date
+                )
+            )
+        return tickets[:1]
+
+    def _local_date(self, value):
+        """Date of a stored (UTC) datetime in the event's time zone."""
+        self.ensure_one()
+        return fields.Datetime.context_timestamp(
+            self.with_context(tz=self.date_tz or "UTC"), value
+        ).date()

@@ -784,9 +784,6 @@ class EventRegistration(models.Model):
         return True
 
     def create_trip_invoice(self):
-        travel_cost = self.env.ref(
-            "website_event_compassion.product_template_trip_price"
-        )
         single_room_cost = self.env.ref(
             "website_event_compassion.product_template_single_room"
         )
@@ -794,18 +791,10 @@ class EventRegistration(models.Model):
             [("type", "=", "sale")], limit=1
         )
         for registration in self:
-            travel_ticket = registration.event_id.event_ticket_ids.filtered(
-                lambda t, template=travel_cost: t.product_id.product_tmpl_id == template
+            # Take the price set at the date of registration
+            travel_ticket = registration.event_id._get_trip_price_ticket(
+                registration.create_date.date()
             )
-            if len(travel_ticket) > 1:
-                # Take the price set at the date of registration
-                travel_ticket = travel_ticket.filtered(
-                    lambda t, reg=registration: (
-                        t.start_sale_date or reg.create_date.date()
-                    )
-                    <= reg.create_date.date()
-                    <= (t.end_sale_date or reg.create_date.date())
-                )[:1]
             room_ticket = registration.event_id.event_ticket_ids.filtered(
                 lambda t: t.product_id.product_tmpl_id == single_room_cost
             )
