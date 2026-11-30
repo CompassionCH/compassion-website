@@ -203,3 +203,22 @@ class TestEventPage(TransactionCase):
         )["Travel cost"]
         self.assertTrue(travel[0].endswith("\xa01250.–"))
         self.assertEqual(travel[1], "")
+
+    def test_open_registrations_keeps_minimum_participants(self):
+        event = self.event.copy({"odoo_event_id": False})
+        wizard = (
+            self.env["crm.event.compassion.open.wizard"]
+            .with_context(active_id=event.id)
+            .create(
+                {
+                    "seats_min": 6,
+                    "seats_max": 20,
+                    "product_id": self.env.ref(
+                        "event_product.product_product_event"
+                    ).id,
+                }
+            )
+        )
+        wizard.open_event()
+        self.assertEqual(event.odoo_event_id.seats_min, 6)
+        self.assertEqual(event.odoo_event_id.seats_max, 20)
