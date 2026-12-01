@@ -95,7 +95,7 @@ class TestEventPage(TransactionCase):
         return [line[0] for line in self.event.get_info_lines()]
 
     def _value(self, label):
-        return dict((line[0], line[1]) for line in self.event.get_info_lines())[label]
+        return {line[0]: line[1] for line in self.event.get_info_lines()}[label]
 
     def test_info_lines_hidden_without_values(self):
         self.odoo_event.write({"seats_limited": False, "fundraising": False})
@@ -186,9 +186,9 @@ class TestEventPage(TransactionCase):
         early.end_sale_datetime = tz_noon
         later = self._add_ticket(self.trip_price, 1050)
         later.start_sale_datetime = tz_noon + timedelta(days=1)
-        travel = dict(
-            (label, (value, note)) for label, value, note in self.event.get_info_lines()
-        )["Travel cost"]
+        travel = {
+            label: (value, note) for label, value, note in self.event.get_info_lines()
+        }["Travel cost"]
         self.assertTrue(travel[0].endswith("\xa01150.–"))
         self.assertEqual(
             travel[1],
@@ -198,9 +198,9 @@ class TestEventPage(TransactionCase):
         # Once the early price is over, only the later price shows.
         early.end_sale_datetime = tz_noon - timedelta(days=20)
         later.start_sale_datetime = tz_noon - timedelta(days=19)
-        travel = dict(
-            (label, (value, note)) for label, value, note in self.event.get_info_lines()
-        )["Travel cost"]
+        travel = {
+            label: (value, note) for label, value, note in self.event.get_info_lines()
+        }["Travel cost"]
         self.assertTrue(travel[0].endswith("\xa01250.–"))
         self.assertEqual(travel[1], "")
 
