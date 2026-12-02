@@ -172,4 +172,3 @@ class PaymentTransaction(models.Model):
         return self.sudo().search(
             [("partner_id", "=", partner.id), ("state", "=", "done")], limit=1
         )
-

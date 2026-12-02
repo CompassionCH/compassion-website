@@ -158,4 +158,3 @@ class Event(models.Model):
     def _registration_income_account(self, product):
         """The income account used for the registration fee's invoice line."""
         return product.sudo().property_account_income_id
-
