@@ -258,7 +258,7 @@ class CompassionChild(models.Model):
     @api.model
     def website_hold_child(self, search_params):
         """
-        Called by website JS in order to fetch a new child on the global pool
+        Called by the website in order to fetch a new child on the global pool
         meeting the search criteria given by the user.
         @param search_params: query parameters
         @return: ids of the child records on hold
