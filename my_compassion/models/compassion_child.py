@@ -266,7 +266,7 @@ class CompassionChild(models.Model):
     @api.model
     def website_hold_child(self, search_params):
         """
-        Called by website JS in order to fetch a new child on the global pool
+        Called by the website to fetch a new child from the global pool
         meeting the search criteria given by the user.
         @param search_params: query parameters
         @return: ids of the child records on hold
@@ -290,8 +290,8 @@ class CompassionChild(models.Model):
         childpool = self.env["compassion.childpool.search"].create(
             {
                 "take": limit,
-                "min_age": search_params.get("age_min"),
-                "max_age": search_params.get("age_max"),
+                "min_age": search_params.get("age_max"),
+                "max_age": search_params.get("age_min"),
                 "gender": child_gender,
                 "field_office_ids": field_offices and [(6, 0, field_offices.ids)],
                 "birthday_month": birthday and birthday.month,

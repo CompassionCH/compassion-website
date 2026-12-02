@@ -25,7 +25,6 @@ class Website(models.Model):
             .sudo()
             .search(
                 [
-                    ("company_id", "=", self.company_id.id),
                     ("state", "in", ("enabled", "test")),
                     ("is_published", "=", True),
                 ]

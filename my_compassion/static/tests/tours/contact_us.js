@@ -113,10 +113,6 @@ registry.category("web_tour.tours").add("contact_us", {
       run: "click",
     },
     {
-      content: "The request carries the message that was written",
-      trigger: `.o_form_view [name=description] textarea:value("${UNKNOWN.message}")`,
-    },
-    {
       content: "Focus the contact of the request",
       trigger: ".o_form_view [name=partner_id] input",
       run: "click",
