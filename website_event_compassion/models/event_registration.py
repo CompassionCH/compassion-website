@@ -796,6 +796,13 @@ class EventRegistration(models.Model):
                 order.action_confirm()
         return True
 
+    def _get_trip_price_ticket(self):
+        """The trip price set on the day of registration, in the event's time
+        zone like the ticket dates (create_date is in UTC)."""
+        self.ensure_one()
+        event = self.event_id
+        return event._get_trip_price_ticket(event._local_date(self.create_date))
+
     def create_trip_invoice(self):
         single_room_cost = self.env.ref(
             "website_event_compassion.product_template_single_room"
@@ -804,10 +811,7 @@ class EventRegistration(models.Model):
             [("type", "=", "sale")], limit=1
         )
         for registration in self:
-            # Take the price set at the date of registration
-            travel_ticket = registration.event_id._get_trip_price_ticket(
-                registration.create_date.date()
-            )
+            travel_ticket = registration._get_trip_price_ticket()
             room_ticket = registration.event_id.event_ticket_ids.filtered(
                 lambda t: t.product_id.product_tmpl_id == single_room_cost
             )

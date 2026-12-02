@@ -205,7 +205,7 @@ class TestEventPage(TransactionCase):
         self.assertEqual(travel[1], "")
 
     def test_open_registrations_keeps_minimum_participants(self):
-        event = self.event.copy({"odoo_event_id": False})
+        event = self.event.copy({"odoo_event_id": False, "name": "T3687 wizard trip"})
         wizard = (
             self.env["crm.event.compassion.open.wizard"]
             .with_context(active_id=event.id)

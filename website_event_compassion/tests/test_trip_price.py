@@ -48,3 +48,15 @@ class TestTripPrice(TransactionCase):
 
     def test_no_trip_price(self):
         self.assertFalse(self.event._get_trip_price_ticket(date(2027, 1, 5)))
+
+    def test_invoice_price_uses_event_local_date(self):
+        """A registration just after local midnight (still the day before
+        in UTC) gets the price of the local day."""
+        self.event.date_tz = "Europe/Zurich"
+        self._add_ticket(950, end=datetime(2026, 12, 31, 22, 0))
+        late = self._add_ticket(1050, start=datetime(2026, 12, 31, 23, 0))
+        # 01.01.2027 00:30 in Zurich
+        registration = self.env["event.registration"].new(
+            {"event_id": self.event.id, "create_date": datetime(2026, 12, 31, 23, 30)}
+        )
+        self.assertEqual(registration._get_trip_price_ticket(), late)
