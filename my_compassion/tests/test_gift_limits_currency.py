@@ -20,6 +20,24 @@ class TestGiftLimitsCurrency(TransactionCase):
         cls.norway = cls.env["res.company"].create(
             {"name": "Gift Limits NO", "currency_id": cls.nok.id}
         )
+        # explicit rates for the office: 1 USD = 10 NOK
+        today = fields.Date.today()
+        cls.env["res.currency.rate"].create(
+            [
+                {
+                    "currency_id": cls.nok.id,
+                    "company_id": cls.norway.id,
+                    "name": today,
+                    "rate": 1.0,
+                },
+                {
+                    "currency_id": cls.usd.id,
+                    "company_id": cls.norway.id,
+                    "name": today,
+                    "rate": 0.1,
+                },
+            ]
+        )
         gift_type = cls.env["sponsorship.gift.type"].create(
             {"name": "Gift Limits Type", "code": "gift_limits_type"}
         )
@@ -62,12 +80,7 @@ class TestGiftLimitsCurrency(TransactionCase):
 
     def test_company_without_its_own_rule_gets_the_official_one(self):
         limits = self.gift.get_donation_limits(self.norway, self.partner)
-        today = fields.Date.today()
-        self.assertAlmostEqual(
-            limits["max_amount"],
-            self.usd._convert(150, self.nok, self.norway, today),
+        self.assertEqual(
+            limits,
+            {"min_amount": 100, "max_amount": 1500, "remaining_donations": 2},
         )
-        self.assertAlmostEqual(
-            limits["min_amount"], self.usd._convert(10, self.nok, self.norway, today)
-        )
-        self.assertEqual(limits["remaining_donations"], 2)
