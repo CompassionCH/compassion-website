@@ -282,8 +282,8 @@ class CompassionChild(models.Model):
         childpool = self.env["compassion.childpool.search"].create(
             {
                 "take": limit,
-                "min_age": search_params.get("age_min"),
-                "max_age": search_params.get("age_max"),
+                "min_age": search_params.get("age_max"),
+                "max_age": search_params.get("age_min"),
                 "gender": child_gender,
                 "field_office_ids": field_offices and [(6, 0, field_offices.ids)],
                 "birthday_month": birthday and birthday.month,
