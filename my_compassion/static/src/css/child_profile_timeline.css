@@ -135,6 +135,15 @@
   margin-bottom: 0;
 }
 
+.cd-timeline__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 0.25em;
+}
+
 .cd-timeline__content::before {
   content: "";
   position: absolute;

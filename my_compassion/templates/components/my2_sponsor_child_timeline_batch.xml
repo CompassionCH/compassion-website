@@ -113,6 +113,12 @@
             <p class="modal-title text-core-blue">
               <t t-out="item['title']" />
             </p>
+            <img
+              class="cd-timeline__picture"
+              t-att-src="'/web/image/compassion.child.pictures/' + item['record_id'] + '/fullshot/600x0'"
+              t-att-alt="item['title']"
+              loading="lazy"
+            />
             <div class="flex justify-between items-center">
               <span class="cd-timeline__date text-dark-blue">
                 <t t-out="item['event_date']" t-options='{"widget": "date"}' />
