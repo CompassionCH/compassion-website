@@ -389,6 +389,29 @@
           </div>
         </form>
         <div
+          t-if="website.my2_letter_reminder"
+          class="modal fade"
+          id="letterReminderModal"
+          tabindex="-1"
+        >
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+              <div class="modal-body" t-out="website.my2_letter_reminder" />
+              <div class="d-flex justify-content-end">
+                <a data-bs-dismiss="modal">
+                  <t t-call="theme_compassion_2025.ThemedButtonComponent">
+                    <t t-set="variation" t-value="'filled'" />
+                    <t t-set="color" t-value="'dark-blue'" />
+                    <t t-set="text_color" t-value="'pure-white'" />
+                    <t t-set="variant" t-value="'compact'" />
+                    <t t-set="label">Ok</t>
+                  </t>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
           class="modal fade"
           id="previewModal"
           tabindex="-1"

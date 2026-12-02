@@ -83,4 +83,9 @@ whenReady(function () {
       craftLabel.textContent = defaultCraftLabel;
     });
   });
+
+  const reminder = document.getElementById("letterReminderModal");
+  if (reminder) {
+    Modal.getOrCreateInstance(reminder).show();
+  }
 });
