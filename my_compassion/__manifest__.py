@@ -30,7 +30,7 @@
 # pylint: disable=C8101
 {
     "name": "MyCompassion - Sponsor portal website",
-    "version": "18.0.1.0.35",
+    "version": "18.0.1.0.36",
     "category": "Website",
     "author": "Compassion CH",
     "license": "AGPL-3",
