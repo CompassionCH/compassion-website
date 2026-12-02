@@ -1,0 +1,55 @@
+<odoo>
+  <record id="view_correspondence_craft_list" model="ir.ui.view">
+    <field name="name">correspondence.craft.list</field>
+    <field name="model">correspondence.craft</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name" />
+        <field name="website_published" />
+      </list>
+    </field>
+  </record>
+
+  <record id="view_correspondence_craft_form" model="ir.ui.view">
+    <field name="name">correspondence.craft.form</field>
+    <field name="model">correspondence.craft</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <field name="image" widget="image" class="oe_avatar" />
+          <group>
+            <field name="name" />
+            <field name="website_published" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_correspondence_craft" model="ir.actions.act_window">
+    <field name="name">Crafts and Colouring Sheets</field>
+    <field name="res_model">correspondence.craft</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <menuitem
+    id="menu_correspondence_craft"
+    parent="sbc_compassion.correspondence_config"
+    action="action_correspondence_craft"
+    sequence="2"
+  />
+
+  <template
+    id="correspondence_report_craft"
+    inherit_id="sbc_compassion.correspondence_report_qweb"
+  >
+    <xpath expr="//t[@t-foreach='letter.get_attachments_per_page()']" position="after">
+      <t t-set="craft" t-value="letter.generator_id.my2_craft_id" />
+      <div t-if="craft" class="page" style="page-break-after:always;">
+        <div
+          t-attf-style="height: 0; padding-bottom: 141.4%; background-image: url('{{image_data_uri(craft.image)}}'); background-size: contain; background-position: center; background-repeat: no-repeat;"
+        />
+      </div>
+    </xpath>
+  </template>
+</odoo>

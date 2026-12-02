@@ -52,6 +52,7 @@
         "templates/signup.xml",
         "templates/my2_change_password.xml",
         "views/correspondence_template_view.xml",
+        "views/correspondence_craft_view.xml",
         "views/my2_event_banner_views.xml",
         "views/partner_compassion_view.xml",
         "views/product_view.xml",

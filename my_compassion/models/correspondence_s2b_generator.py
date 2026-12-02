@@ -22,6 +22,7 @@ class CorrespondenceS2BGenerator(models.Model):
         help="The sponsor picked the letter language on MyCompassion."
     )
     my2_language_review_note = fields.Char(readonly=True)
+    my2_craft_id = fields.Many2one("correspondence.craft", "Craft")
 
     def _my2_check_language(self, website):
         self.ensure_one()

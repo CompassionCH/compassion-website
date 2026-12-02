@@ -261,6 +261,9 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
                 "selected_child": child,
                 "sponsorship_ids": sponsorships,
                 "templates": templates,
+                "crafts": request.env["correspondence.craft"].search(
+                    [("website_published", "=", True)]
+                ),
                 "draft": draft,
             },
         )
@@ -376,6 +379,16 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             "partner_id": request.env.user.partner_id.id,
             "state": "draft",
         }
+        letter_values["my2_craft_id"] = (
+            request.env["correspondence.craft"]
+            .search(
+                [
+                    ("id", "=", safe_int(post.get("craft_id"), 0)),
+                    ("website_published", "=", True),
+                ]
+            )
+            .id
+        )
         language_id = safe_int(post.get("language_id"), 0)
         website = request.env["website"].get_current_website()
         letter_values["my2_language_chosen"] = (
