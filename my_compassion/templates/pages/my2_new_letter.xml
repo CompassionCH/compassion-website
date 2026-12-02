@@ -70,6 +70,35 @@
               </t>
             </div>
           </div>
+          <t t-set="letter_languages" t-value="website.my2_letter_language_ids" />
+          <div t-if="letter_languages" class="row align-items-center mb-3">
+            <div class="col-7">
+              <div class="form-group">
+                <label
+                  class="text-core-blue"
+                  for="letter-language-dropdown"
+                >I am writing in</label>
+                <t
+                  t-set="current_language"
+                  t-value="draft.my2_language_chosen and (draft.language_id &amp; letter_languages)"
+                />
+                <t t-call="theme_compassion_2025.SelectComponent">
+                  <t t-set="id" t-value="'letter-language-dropdown'" />
+                  <option
+                    value=""
+                    t-att-selected="None if current_language else 'selected'"
+                  >Choose a language</option>
+                  <t t-foreach="letter_languages" t-as="language">
+                    <option
+                      t-att-value="language.id"
+                      t-att-selected="'selected' if language == current_language else None"
+                      t-out="language.name"
+                    />
+                  </t>
+                </t>
+              </div>
+            </div>
+          </div>
           <!-- Button to open the modal for selecting a letter template -->
           <div class="row align-items-center mb-3">
             <div class="col-7">

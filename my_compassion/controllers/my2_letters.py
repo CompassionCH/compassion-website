@@ -376,6 +376,13 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             "partner_id": request.env.user.partner_id.id,
             "state": "draft",
         }
+        language_id = safe_int(post.get("language_id"), 0)
+        website = request.env["website"].get_current_website()
+        letter_values["my2_language_chosen"] = (
+            language_id in website.my2_letter_language_ids.ids
+        )
+        if letter_values["my2_language_chosen"]:
+            letter_values["language_id"] = language_id
         generator_id = safe_int(post.get("generator_id"), 0)
         if generator_id:
             letter_generator = (
@@ -458,6 +465,7 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
         if mode == "send":
             # generate_letters enqueues the OCA queue job; the client polls
             # /status for the generator state.
+            generator._my2_check_language(request.env["website"].get_current_website())
             generator.generate_letters()
             return {"generator_id": generator.id, "status": "processing"}
 

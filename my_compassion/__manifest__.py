@@ -135,6 +135,7 @@
         "auth_signup_verify_email",  # OCA/server-auth
         "theme_compassion_2025",
         "utm",
+        "sbc_translation",
     ],
     "assets": {
         "web.assets_frontend": [

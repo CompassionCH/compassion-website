@@ -229,6 +229,7 @@ publicWidget.registry.NewLetterForm = publicWidget.Widget.extend({
       letter_body: letterBody,
       attachments: attachments,
       generator_id: generatorId,
+      language_id: this.$("#letter-language-dropdown").val() || null,
     };
   },
 

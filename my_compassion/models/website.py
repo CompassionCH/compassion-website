@@ -37,6 +37,12 @@ class Website(models.Model):
         help="Recipient of partner data-change notifications from the portal."
         " Defaults to the company email when empty.",
     )
+    my2_letter_language_ids = fields.Many2many(
+        "res.lang.compassion",
+        string="Letter Languages",
+        help="Languages a sponsor can pick when writing a letter. Leave empty"
+        " to hide the choice: the language is then detected from the text.",
+    )
     sponsor_child_url = fields.Char(
         "Sponsor a Child URL",
         help="Target of the 'start a sponsorship' link shown to users without"
