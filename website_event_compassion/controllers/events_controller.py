@@ -176,19 +176,18 @@ class EventsController(Controller):
         )
         if not registration.is_published:
             raise NotFound()
-        if not width and not height:
-            # The picture is stored as uploaded for the staff (T3630): the
-            # public never gets more than this size. Resizing also removes
-            # the photo's metadata (GPS position...).
-            width = height = PUBLIC_PHOTO_MAX_SIZE
+        # The picture is stored as uploaded for the staff (T3630): the public
+        # never gets more than this size. A resized copy has no metadata (GPS
+        # position...); pictures within the size are served as stored, as
+        # before T3630.
         return (
             request.env["ir.binary"]
             ._get_image_stream_from(
                 registration,
                 "profile_picture",
                 filename="profile_picture",
-                width=width,
-                height=height,
+                width=min(width or PUBLIC_PHOTO_MAX_SIZE, PUBLIC_PHOTO_MAX_SIZE),
+                height=min(height or PUBLIC_PHOTO_MAX_SIZE, PUBLIC_PHOTO_MAX_SIZE),
             )
             .get_response()
         )

@@ -28,7 +28,7 @@ class TestRegistrationNotification(RegistrationCase):
         registration = self.register(profile_picture=picture(4000, 3000))
 
         self.assertIn(
-            download_link(registration, "T3630 participant.jpg"),
+            download_link(registration, "T3630 participant"),
             self.notification(registration).body,
         )
 

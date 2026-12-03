@@ -10,7 +10,6 @@ import base64
 import binascii
 import io
 import logging
-import mimetypes
 from urllib.parse import quote, urljoin
 
 from markupsafe import Markup
@@ -20,7 +19,6 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.tools import index_exists
-from odoo.tools.image import IMAGE_MAX_RESOLUTION
 
 _logger = logging.getLogger(__name__)
 
@@ -445,30 +443,16 @@ class EventRegistration(models.Model):
             )
 
     def _get_profile_picture_download_url(self):
-        """Backend link to download the profile picture as uploaded (T3630),
-        for the staff notifications, named after the participant. It goes
-        through the login page, which asks to log in only when needed: the
-        download alone answers Not Found when logged out."""
+        """Link for the staff to download the profile picture as uploaded
+        (T3630), named after the participant (Odoo adds the extension). It
+        goes through the login page: logged out, the download is Not Found."""
         self.ensure_one()
-        picture = (
-            self.env["ir.attachment"]
-            .sudo()
-            .search(
-                [
-                    ("res_model", "=", self._name),
-                    ("res_field", "=", "profile_picture"),
-                    ("res_id", "=", self.id),
-                ],
-                limit=1,
-            )
-        )
-        if not picture:
+        if not self.with_context(bin_size=True).profile_picture:
             return False
         name = (self.partner_id.name or self.name or "").strip().replace("/", "-")
-        extension = mimetypes.guess_extension(picture.mimetype or "") or ""
         download = (
             f"/web/content/event.registration/{self.id}/profile_picture"
-            f"?download=true&filename={quote(name + extension)}"
+            f"?download=true&filename={quote(name)}"
         )
         base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         return f"{base_url}/web/login?redirect={quote(download, safe='')}"
@@ -482,42 +466,6 @@ class EventRegistration(models.Model):
     ##########################################################################
     #                              ORM METHODS                               #
     ##########################################################################
-    @api.model
-    def _check_profile_picture_format(self, picture_b64):
-        """Reject files that are not images Odoo can read (e.g. HEIC photos
-        from phones) with a message naming the formats the upload fields
-        accept. Odoo's own image error is not shown by the website forms
-        (T3630)."""
-        if self.env.context.get(SKIP_PROFILE_PICTURE_CHECK):
-            return
-        try:
-            with PILImage.open(io.BytesIO(base64.b64decode(picture_b64))) as img:
-                width, height = img.size
-        except PILImage.DecompressionBombError as error:
-            # Pillow refuses to open pictures of hundreds of megapixels.
-            raise ValidationError(
-                _(
-                    "The picture you uploaded is too large. Please upload a"
-                    " smaller JPG or PNG file."
-                )
-            ) from error
-        except (binascii.Error, OSError, TypeError, ValueError) as error:
-            raise ValidationError(
-                _(
-                    "The picture you uploaded could not be read. Please upload"
-                    " it as a JPG or PNG file."
-                )
-            ) from error
-        if width * height > IMAGE_MAX_RESOLUTION:
-            raise ValidationError(
-                _(
-                    "The picture you uploaded is too large (%(width)s x"
-                    " %(height)s px). Please upload a smaller JPG or PNG file.",
-                    width=width,
-                    height=height,
-                )
-            )
-
     @api.constrains("profile_picture")
     def _check_profile_picture_min_size(self):
         """Reject profile pictures that cannot be printed on fundraising
@@ -579,11 +527,6 @@ class EventRegistration(models.Model):
         ).copy(default)
 
     def write(self, vals):
-        if vals.get("profile_picture"):
-            self._check_profile_picture_format(vals["profile_picture"])
-            # Kept as uploaded: skip the attachment auto-resize
-            # (base.image_autoresize_max_px).
-            self = self.with_context(image_no_postprocess=True)
         if "stage_id" in vals:
             vals["stage_date"] = fields.Date.today()
             if "state" not in vals:
@@ -593,7 +536,11 @@ class EventRegistration(models.Model):
                     and self.env.context.get(KEEP_UNCONFIRMED)
                 ):
                     vals["state"] = stage.registration_state
-        super().write(vals)
+        # The picture is kept as uploaded: no attachment auto-resize
+        # (base.image_autoresize_max_px).
+        super(EventRegistration, self.with_context(image_no_postprocess=True)).write(
+            vals
+        )
         if "stage_id" in vals:
             # Before the tasks: completing them can move the registrations on
             # right away (e.g. an account that is already activated).
@@ -649,12 +596,10 @@ class EventRegistration(models.Model):
         # Registrations wait for an employee to confirm them.
         for vals in vals_list:
             vals.setdefault("state", "draft")
-            if vals.get("profile_picture"):
-                self._check_profile_picture_format(vals["profile_picture"])
-                # Kept as uploaded, see write()
-                self = self.with_context(image_no_postprocess=True)
         records = super(
-            EventRegistration, self.with_context(registration_incomplete=True)
+            EventRegistration,
+            # Picture kept as uploaded, see write()
+            self.with_context(registration_incomplete=True, image_no_postprocess=True),
         ).create(vals_list)
         for registration in records:
             # Copy image fields

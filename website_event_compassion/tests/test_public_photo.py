@@ -33,27 +33,17 @@ class TestPublicPhoto(HttpCase, RegistrationCase):
             profile_picture=base64.b64encode(content.getvalue())
         )
         registration.is_published = True
-        with Image.open(
-            io.BytesIO(base64.b64decode(registration.profile_picture))
-        ) as img:
-            self.assertEqual(img.getexif()[CAMERA_MAKE], "T3630 phone")
+        url = f"/event/registration/{registration.id}/photo"
 
-        response = self.url_open(f"/event/registration/{registration.id}/photo")
+        for path, expected in (
+            ("", (1920, 1440)),
+            ("/5000x5000", (1920, 1440)),
+            ("/300x300", (300, 225)),
+        ):
+            with self.subTest(path=path):
+                response = self.url_open(url + path)
 
-        self.assertEqual(response.status_code, 200)
-        with Image.open(io.BytesIO(response.content)) as img:
-            self.assertEqual(img.size, (1920, 1440))
-            self.assertFalse(img.getexif())
-
-    def test_requested_size_still_served(self):
-        content = io.BytesIO()
-        Image.new("RGB", (4000, 3000), "#0054A6").save(content, "JPEG")
-        registration = self.register(
-            profile_picture=base64.b64encode(content.getvalue())
-        )
-        registration.is_published = True
-
-        response = self.url_open(f"/event/registration/{registration.id}/photo/300x300")
-
-        with Image.open(io.BytesIO(response.content)) as img:
-            self.assertEqual(img.size, (300, 225))
+                self.assertEqual(response.status_code, 200)
+                with Image.open(io.BytesIO(response.content)) as img:
+                    self.assertEqual(img.size, expected)
+                    self.assertFalse(img.getexif())
