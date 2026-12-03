@@ -478,7 +478,6 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
         if mode == "send":
             # generate_letters enqueues the OCA queue job; the client polls
             # /status for the generator state.
-            generator._my2_check_language(request.env["website"].get_current_website())
             generator.generate_letters()
             return {"generator_id": generator.id, "status": "processing"}
 

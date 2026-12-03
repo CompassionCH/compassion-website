@@ -21,27 +21,7 @@ class CorrespondenceS2BGenerator(models.Model):
     my2_language_chosen = fields.Boolean(
         help="The sponsor picked the letter language on MyCompassion."
     )
-    my2_language_review_note = fields.Char(readonly=True)
     my2_craft_id = fields.Many2one("correspondence.craft", "Craft")
-
-    def _my2_check_language(self, website):
-        self.ensure_one()
-        if not website.my2_letter_language_ids:
-            return
-        detected = self.env["langdetect"].detect_language(self.body or "")
-        note = False
-        if not self.my2_language_chosen and not detected:
-            note = _(
-                "The sponsor chose no language and it could not be detected"
-                " from the text."
-            )
-        elif self.my2_language_chosen and detected and detected != self.language_id:
-            note = _(
-                "The sponsor chose %(chosen)s, but the text looks like %(detected)s.",
-                chosen=self.language_id.name,
-                detected=detected.name,
-            )
-        self.my2_language_review_note = note
 
     @api.constrains("generation_mode", "child_id")
     def _check_single_mode_pair(self):

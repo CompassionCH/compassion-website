@@ -20,19 +20,6 @@ class Correspondence(models.Model):
         index=True,
     )
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        letters = super().create(vals_list)
-        # After dispatch: a doubtful language becomes a normal translation issue.
-        for letter in letters.filtered(
-            lambda c: c.generator_id.my2_language_review_note
-            and c.state == "Global Partner translation queue"
-        ):
-            letter.raise_translation_issue(
-                "wrong_language", letter.generator_id.my2_language_review_note
-            )
-        return letters
-
     @api.depends(
         "direction",
         "state",
