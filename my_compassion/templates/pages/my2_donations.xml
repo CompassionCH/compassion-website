@@ -150,7 +150,7 @@ Page: My Compassion 2 Donations Page
                   />
                   <div class="row p-2 border-bottom">
                     <div class="col">
-                      <span t-out="invoice.last_payment" />
+                      <span t-out="invoice._get_my2_payment_date()" />
                     </div>
                     <div class="col">
                       <t
@@ -185,7 +185,7 @@ Page: My Compassion 2 Donations Page
                       <span
                         t-out="'%d' % amount if amount == int(amount) else '%.2f' % amount"
                       />
-                      <span t-out="invoice.currency_id.display_name" />
+                      <span t-out="group['currency'].display_name" />
                     </div>
                   </div>
                 </t>

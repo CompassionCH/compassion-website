@@ -852,26 +852,42 @@ class MyCompassionDonationsController(CustomerPortal):
         return order_line_fields
 
     def _get_paid_invoices_filter(self, partner):
-        paid_invoices_filter = [
+        """Donations of the partner: paid invoices, and the donations that were
+        paid by bank transfer without any invoice (QR payment reconciled
+        directly to a product, which leaves a posted journal entry)."""
+        return [
             ("partner_id", "=", partner.id),
+            "|",
+            "&",
+            "&",
             ("payment_state", "=", "paid"),
             ("move_type", "=", "out_invoice"),
             ("amount_total", "!=", 0),
+            "&",
+            ("move_type", "=", "entry"),
+            "&",
+            ("state", "=", "posted"),
+            (
+                "line_ids",
+                "any",
+                request.env["account.move"]._my2_bank_donation_domain(),
+            ),
         ]
-        return paid_invoices_filter
 
     def _get_paid_invoices_subset(self, partner, offset, amount):
-        paid_invoices_subset = (
+        # Entries have no stored payment date to order on in the database:
+        # sort in Python (one partner's donations only).
+        moves = (
             request.env["account.move"]
             .sudo()
-            .search(
-                self._get_paid_invoices_filter(partner),
-                offset=offset,
-                limit=amount,
-                order="last_payment desc",
-            )
+            .search(self._get_paid_invoices_filter(partner))
         )
-        return paid_invoices_subset
+        no_date = fields.Date.to_date("1970-01-01")
+        moves = moves.sorted(
+            lambda m: (m._get_my2_payment_date() or no_date, m.id),
+            reverse=True,
+        )
+        return moves[offset : offset + amount]
 
     def _get_paid_invoices_amount(self, partner):
         number_of_paid_invoices = (
@@ -933,12 +949,7 @@ class MyCompassionDonationsController(CustomerPortal):
             request.env["account.move"]
             .sudo()
             .search(
-                [
-                    ("partner_id", "=", partner.id),
-                    ("payment_state", "=", "paid"),
-                    ("move_type", "=", "out_invoice"),
-                    ("amount_total", ">", 0),
-                ],
+                self._get_paid_invoices_filter(partner),
                 limit=1,
                 order="create_date asc",
             )
