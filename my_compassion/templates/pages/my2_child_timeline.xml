@@ -586,6 +586,37 @@
             <span class="visually-hidden">Loading...</span>
           </div>
         </div>
+        <div class="modal fade" id="childPictureModal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3">
+              <div class="d-flex justify-content-end mb-2">
+                <button
+                  type="button"
+                  class="icon-x-circle bg-dark-blue border-0 fs-4"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <img
+                class="child-picture-modal__img"
+                t-att-alt="compassion_child.preferred_name"
+              />
+              <div class="d-flex justify-content-center mt-3">
+                <t t-call="theme_compassion_2025.ThemedButtonComponent">
+                  <t t-set="variation" t-value="'filled'" />
+                  <t t-set="color" t-value="'dark-blue'" />
+                  <t t-set="text_color" t-value="'pure-white'" />
+                  <t t-set="icon_color" t-value="'pure-white'" />
+                  <t t-set="variant" t-value="'compact'" />
+                  <t t-set="icon" t-value="'icon-download01'" />
+                  <t t-set="id" t-value="'childPictureDownload'" />
+                  <t t-set="href" t-value="'#'" />
+                  <t t-set="label">Download photo</t>
+                </t>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </t>
   </template>

@@ -259,7 +259,7 @@ class MyCompassionSponsorshipsController(http.Controller):
             "|",
             ("website_reservation_date", "=", False),
             "&",
-            ("website_reservation_id", "=", request.session.session_token),
+            ("website_reservation_id", "=", _get_reservation_uuid()),
             ("website_reservation_id", "!=", False),
         ]
 
