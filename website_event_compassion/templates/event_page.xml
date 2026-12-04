@@ -1,32 +1,26 @@
 <odoo>
   <template id="event_header" name="Compassion event header">
-    <!-- Full width banner -->
+    <!-- Banner as wide as the screen, also on boxed websites -->
     <section
-      class="s_cover parallax s_parallax_is_fixed py-250 o_colored_level bg-primary"
-      data-scroll-background-ratio="1"
+      class="o_event_banner s_cover o_colored_level bg-primary text-white"
       data-snippet="s_cover"
       data-name="Cover"
-      style=""
     >
-      <div class="container s_allow_columns my-4 px-4 px-lg-5">
-        <h1
-          class="text-white text-center fw-bold"
-          style="font-size: clamp(36px, 6vw, 62px); line-height: 1.15; hyphens: auto;"
-        >
+      <div class="container o_event_banner_content">
+        <p
+          class="o_event_eyebrow"
+          t-if="main_object.trip_type_id"
+          t-field="main_object.trip_type_id.name"
+        />
+        <h1 class="o_event_title">
           <span t-field="main_object.name" />
         </h1>
-        <h4 class="text-white text-center">
+        <p class="o_event_dates">
           <t t-esc="start_date" />
-          <t t-if="end_date != start_date">
-                        -
-                        <t t-esc="end_date" />
-                    </t>
-        </h4>
-        <div
-          class="lead text-white"
-          style="text-align: center;"
-          t-field="main_object.website_intro"
-        />
+          <t t-if="end_date != start_date"> – <t t-esc="end_date" /></t>
+        </p>
+        <div class="o_event_bar" />
+        <div class="o_event_intro" t-field="main_object.website_intro" />
       </div>
     </section>
   </template>
@@ -77,95 +71,159 @@
     </t>
   </template>
   <template id="event_barometer_amount" name="Event Barometer Amount Formatting">
-    <span t-if="currency.position == 'before'" t-esc="currency.symbol" class="me-1" />
-    <t t-out="int(barometer.sudo().amount_raised) or 0" />
-    <span t-if="currency.position == 'after'" t-esc="currency.symbol" class="ms-1" />
-    <span class="mx-1">/</span>
-    <span t-if="currency.position == 'before'" t-esc="currency.symbol" class="me-1" />
-    <t t-out="int(barometer.sudo().amount_objective) or 0" />
-    <span t-if="currency.position == 'after'" t-esc="currency.symbol" class="ms-1" />
+    <!-- Breaks only between the two amounts -->
+    <span class="text-nowrap">
+      <span t-if="currency.position == 'before'" t-esc="currency.symbol" class="me-1" />
+      <t t-out="int(barometer.sudo().amount_raised) or 0" />
+      <span t-if="currency.position == 'after'" t-esc="currency.symbol" class="ms-1" />
+      <span class="mx-1">/</span>
+    </span>
+    <span class="text-nowrap">
+      <span t-if="currency.position == 'before'" t-esc="currency.symbol" class="me-1" />
+      <t t-out="int(barometer.sudo().amount_objective) or 0" />
+      <span t-if="currency.position == 'after'" t-esc="currency.symbol" class="ms-1" />
+    </span>
   </template>
   <template id="event_page" name="Event page">
     <t t-call="website.layout">
       <t t-set="additional_title" t-value="event.name" />
-      <div id="wrap">
+      <t t-set="odoo_event" t-value="event.odoo_event_id" />
+      <t
+        t-set="registration_open"
+        t-value="odoo_event.registration_open and not odoo_event.registration_full"
+      />
+      <t
+        t-set="participants"
+        t-value="odoo_event.fundraising and event.registration_ids.filtered('website_published')"
+      />
+      <!-- Compact dates for the information list: 30.01. – 06.02.2027 -->
+      <t t-set="info_end_date" t-value="event.get_date('end_date', 'dd.MM.yyyy')" />
+      <t t-if="event.start_date.date() == event.end_date.date()">
+        <t t-set="info_dates" t-value="info_end_date" />
+      </t>
+      <t t-elif="event.start_date.year == event.end_date.year">
+        <t
+          t-set="info_dates"
+          t-value="'%s – %s' % (event.get_date('start_date', 'dd.MM.'), info_end_date)"
+        />
+      </t>
+      <t t-else="">
+        <t
+          t-set="info_dates"
+          t-value="'%s – %s' % (event.get_date('start_date', 'dd.MM.yyyy'), info_end_date)"
+        />
+      </t>
+      <div
+        id="wrap"
+        t-attf-class="o_event_page #{'o_event_page_muskathlon' if muskathlon_theme else ''}"
+      >
         <t t-call="website_event_compassion.event_header" />
         <!-- Event description -->
-        <div class="container-fluid event_compassion ps-lg-5">
-          <div class="row mb-4 g-4">
-            <div class="col-12 col-md-5 col-lg-4">
-              <div class="d-flex flex-column gap-4">
-                <div name="dates_container" class="d-flex align-items-start pt16">
-                  <div class="text-uppercase fw-bold">Date</div>
-                  <div class="ms-2">
-                    <t t-out="start_date" />
-                    <t t-if="end_date != start_date">
-                                        -
-                                        <t t-out="end_date" />
-                                    </t>
-                  </div>
-                </div>
-                <div t-if="event.odoo_event_id.fundraising">
-                  <t t-call="website_event_compassion.event_barometer">
-                    <t t-set="barometer" t-value="event" />
-                    <t t-set="amount_inside" t-value="False" />
-                    <t t-set="barometer_title_class">fw-bold text-uppercase mb-2</t>
-                    <t t-set="barometer_bg_class">bg-100</t>
-                  </t>
-                </div>
-                <div>
-                  <p t-if="event.odoo_event_id" class="mb-3">
-                    <t
-                      t-if="event.odoo_event_id.registration_open and not event.odoo_event_id.registration_full"
-                    >
-                      <a
-                        href="#event_registration_section"
-                        class="btn btn-primary w-100 w-lg-75"
-                      >
-                                            Register now
-                                        </a>
-                    </t>
-                    <t t-else="">
-                      <t t-if="event.odoo_event_id.registration_not_started">
-                                            Registrations will open soon.
-                                        </t>
-                      <t t-else="">Registrations are closed.</t>
-                    </t>
-                  </p>
-                  <a
-                    href="#compassion_event_participants"
-                    class="btn btn-primary w-100 w-lg-75"
-                    t-if="event.odoo_event_id.fundraising"
-                  >
-                                    See participants
-                                </a>
-                </div>
-                <div t-field="event.website_side_info" class="pt-2" />
-              </div>
-            </div>
-            <div class="col-12 col-md-6 offset-md-1 col-lg-8 offset-lg-0 my-auto">
-              <div class="mb16" t-field="event.website_description" />
-              <!-- Participants list -->
+        <div class="container event_compassion">
+          <div class="o_event_main">
+            <aside class="o_event_facts o_cc o_cc2">
               <div
-                t-call="website_event_compassion.event_participants_list"
-                t-if="event.odoo_event_id.fundraising"
-                class="container"
+                t-if="odoo_event.fundraising and event.amount_objective"
+                class="o_event_funds"
+              >
+                <t t-call="website_event_compassion.event_barometer">
+                  <t t-set="barometer" t-value="event" />
+                  <t t-set="amount_inside" t-value="False" />
+                  <t t-set="barometer_title_class" t-value="'o_event_label'" />
+                  <t t-set="barometer_bg_class" t-value="'o_event_progress'" />
+                  <t t-set="barometer_amount_class" t-value="'o_event_amount'" />
+                </t>
+              </div>
+              <div t-if="odoo_event" class="o_event_actions">
+                <a
+                  t-if="registration_open"
+                  href="#event_registration_section"
+                  class="btn btn-primary rounded-pill w-100 o_event_btn"
+                >Register now</a>
+                <p t-elif="odoo_event.registration_not_started" class="mb-0">
+                  Registrations will open soon.
+                </p>
+                <p t-else="" class="mb-0">Registrations are closed.</p>
+                <a
+                  href="#compassion_event_participants"
+                  class="btn btn-outline-primary rounded-pill w-100 o_event_btn"
+                  t-if="participants"
+                >See participants</a>
+              </div>
+              <div class="o_event_info">
+                <div name="dates_container" class="o_event_info_row">
+                  <span class="o_event_info_label">Date</span>
+                  <span class="o_event_info_value" t-esc="info_dates" />
+                </div>
+                <t>
+                  <!-- Lines from the event's setup, then the Trip Planner's lines -->
+                  <div
+                    t-foreach="event.get_page_info_lines()"
+                    t-as="info_line"
+                    class="o_event_info_row"
+                  >
+                    <span
+                      t-if="info_line[0]"
+                      class="o_event_info_label"
+                      t-esc="info_line[0]"
+                    />
+                    <span class="o_event_info_value">
+                      <t t-esc="info_line[1]" />
+                      <span
+                        t-if="info_line[2]"
+                        class="o_event_info_note"
+                        t-esc="info_line[2]"
+                      />
+                    </span>
+                  </div>
+                </t>
+              </div>
+              <div
+                t-if="event.type != 'tour'"
+                t-field="event.website_side_info"
+                class="o_event_side_info"
               />
+            </aside>
+            <article class="o_event_content">
+              <div
+                t-if="editable or (event.website_description and event.website_description.striptags().strip())"
+                class="o_event_description"
+                t-field="event.website_description"
+              />
+              <img
+                t-if="event.picture_1"
+                class="o_event_photo"
+                t-att-src="website.image_url(event, 'picture_1')"
+                t-att-alt="event.name"
+                loading="lazy"
+              />
+            </article>
+          </div>
+        </div>
+        <!-- Participants list -->
+        <section t-if="participants" class="o_event_participants">
+          <div class="container">
+            <t t-call="website_event_compassion.event_participants_list" />
+          </div>
+        </section>
+        <div class="oe_structure" id="oe_structure_event_page_bottom" />
+        <section
+          id="event_registration_section"
+          class="o_event_registration o_cc o_cc2"
+          t-if="registration_open"
+        >
+          <div class="container">
+            <h2 class="o_event_section_title">Register now</h2>
+            <div class="o_event_bar" />
+            <p
+              class="o_event_section_subtitle"
+              t-if="event.type in ('sport', 'tour')"
+            >It takes about 10 minutes. Have your passport at hand.</p>
+            <div class="o_event_form_card">
+              <t t-call="website_event_compassion.event_registration_form" />
             </div>
           </div>
-        </div>
-        <div class="oe_structure" id="oe_structure_event_page_bottom" />
-        <div
-          id="event_registration_section"
-          class="my-5 py-5 o_cc o_cc2"
-          t-if="event.odoo_event_id.registration_open and not event.odoo_event_id.registration_full"
-        >
-          <div class="container-fluid ps-lg-5">
-            <h1 class="ps-lg-5 text-uppercase">Register now</h1>
-          </div>
-          <t t-call="website_event_compassion.event_registration_form" />
-        </div>
-        <div class="container" />
+        </section>
       </div>
     </t>
   </template>
