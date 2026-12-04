@@ -147,6 +147,19 @@ class EventRegistration(models.Model):
     criminal_record = fields.Binary(
         related="partner_id.criminal_record", readonly=False
     )
+    # Ticked by the participant on the website registration form. The date of
+    # the agreement is the creation date of the registration.
+    fundraising_effort_agreed = fields.Boolean(
+        "Agreed to the fundraising effort",
+        help="The participant ticked on the registration form that they will do "
+        "their best to raise funds, knowing that taking part does not depend on "
+        "reaching the fundraising goal.",
+    )
+    criminal_record_extract_agreed = fields.Boolean(
+        "Agreed to provide a criminal record extract",
+        help="The participant ticked on the registration form that they will "
+        "provide a criminal record extract for child protection purposes.",
+    )
     medical_survey_id = fields.Many2one(
         "survey.user_input", "Medical survey", compute="_compute_surveys"
     )
@@ -809,10 +822,14 @@ class EventRegistration(models.Model):
                 order.action_confirm()
         return True
 
+    def _get_trip_price_ticket(self):
+        """The trip price set on the day of registration, in the event's time
+        zone like the ticket dates (create_date is in UTC)."""
+        self.ensure_one()
+        event = self.event_id
+        return event._get_trip_price_ticket(event._local_date(self.create_date))
+
     def create_trip_invoice(self):
-        travel_cost = self.env.ref(
-            "website_event_compassion.product_template_trip_price"
-        )
         single_room_cost = self.env.ref(
             "website_event_compassion.product_template_single_room"
         )
@@ -820,18 +837,7 @@ class EventRegistration(models.Model):
             [("type", "=", "sale")], limit=1
         )
         for registration in self:
-            travel_ticket = registration.event_id.event_ticket_ids.filtered(
-                lambda t, template=travel_cost: t.product_id.product_tmpl_id == template
-            )
-            if len(travel_ticket) > 1:
-                # Take the price set at the date of registration
-                travel_ticket = travel_ticket.filtered(
-                    lambda t, reg=registration: (
-                        t.start_sale_date or reg.create_date.date()
-                    )
-                    <= reg.create_date.date()
-                    <= (t.end_sale_date or reg.create_date.date())
-                )[:1]
+            travel_ticket = registration._get_trip_price_ticket()
             room_ticket = registration.event_id.event_ticket_ids.filtered(
                 lambda t: t.product_id.product_tmpl_id == single_room_cost
             )
