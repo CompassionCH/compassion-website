@@ -263,9 +263,11 @@ class EventRegistration(models.Model):
         # The partner's signup url lands on the main website, not the event's.
         for registration in self:
             partner = registration.partner_id.sudo()
-            path = partner.with_context(relative_url=True)._get_signup_url_for_action(
-                url="/my/events"
-            )[partner.id]
+            # signup_valid prepares the signup of a partner without user, else
+            # the url is a plain login that leads nowhere for a new participant.
+            path = partner.with_context(
+                relative_url=True, signup_valid=True
+            )._get_signup_url_for_action(url="/my/events")[partner.id]
             registration.portal_signup_url = urljoin(registration.host_url, path)
 
     def _compute_registration_status(self):
