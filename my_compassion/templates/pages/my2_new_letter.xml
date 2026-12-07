@@ -159,7 +159,7 @@
                         <!-- prettier-ignore-start -->
                         <!-- oca-hooks:disable=line-too-long -->
                         <textarea id="letter-input" class="form-control" rows="10"><t
-                                t-out="draft.body" t-if="draft.body"/></textarea>
+                                t-out="draft.body or auto_text" t-if="draft.body or auto_text"/></textarea>
                         <!-- prettier-ignore-end -->
                     </div>
           <!-- Add attachments box input -->
