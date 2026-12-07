@@ -2,62 +2,57 @@
 CHRISTMAS_TEXTS = {
     "fra": """Bonjour %s,
 
+Toi aussi, tu aimes les cadeaux ? À Noël, on fête le plus grand et le plus beau cadeau que Dieu nous ait jamais fait : Jésus !
 
-Bonne nouvelle de Bethléem !
+Quand Jésus est né à Bethléem, Dieu n'a pas choisi un palais brillant de mille feux, mais une simple étable. Il s'est fait tout petit pour être au plus près de nous et nous dire : « Je te vois, je t'aime, et je ne te laisserai jamais seul(e). »
 
-Très loin d'ici, à Bethléem, un petit bébé du nom de Jésus est né, entouré d'amour, dans une petite étable. Marie et Joseph étaient allés à Bethléem et n'avaient pas trouvé de meilleur endroit où passer la nuit. C'est ainsi que Jésus est venu au monde - dans une simple crèche.
+Cette promesse est pour toi aujourd'hui ! Tu as une valeur infinie aux yeux de Dieu.
 
-Même loin de chez eux, ils ont rapidement reçu de la visite. Des anges avaient annoncé la bonne nouvelle à des bergers, qui sont venus voir le bébé. Jésus a aussi reçu la visite de trois rois mages, qui ont fait tout un voyage pour lui apporter des cadeaux !
+Je te souhaite de tout cœur un merveilleux Noël rempli de joie, d'espérance et de beaux moments en famille et avec tes amis, ainsi que la bénédiction de Dieu pour la nouvelle année !
 
-Jésus est venu donner la joie, la paix et l’espérance au monde entier.
-
-Je souhaite que cette lumière remplisse aussi ton cœur et que tu passes un très joyeux Noël !
-
+Chaleureusement,
 
 %s
 """,
-    "eng": """Hey %s,
+    "eng": """Hello %s,
 
+Are you just as excited about getting presents? At Christmas, we celebrate the greatest and most wonderful gift God has ever given to us: Jesus!
 
-Good news from Bethlehem!
+When Jesus was born in Bethlehem, God didn't choose a shining palace, but a simple stable. God Himself became a child to be right beside us and to tell us: "I see you, I love you, and I will never leave you alone."
 
-Far away, in Bethlehem, a little baby named Jesus was born, surrounded by love, in a little stable. Mary and Joseph had gone to Bethlehem and couldn’t find a better place to spend the night. That’s how Jesus came into the world - in a manger.
+This promise is for you personally today! You are infinitely precious in God's eyes.
 
-Even far from home, it wasn’t long before they had visitors. Angels had announced the good news to shepherds, who came to see the baby. Jesus was even visited by three wise kings, who had gone on a long trip to bring him gifts!
+From the bottom of my heart, I wish you a wonderful Christmas filled with joy, hope, and happy moments with your family and friends, and God's blessings for the New Year!
 
-Jesus came to give joy, peace, and hope to the whole world.
-
-I hope this light fills your heart too, and that you have a very Merry Christmas!
-
+Much love,
 
 %s
 """,
     "por": """Olá %s,
 
+Tu também estás muito animado para receber presentes? No Natal, nós celebramos o maior e mais maravilhoso presente que Deus já nos deu: Jesus!
 
-Boas notícias de Belém!
-Muito longe daqui, em Belém, nasceu um pequeno bebê chamado Jesus, rodeado de amor, em um pequeno estábulo. Maria e José tinham ido a Belém e não encontraram melhor lugar para passar a noite. Foi assim que Jesus veio ao mundo - em uma simples manjedoura.
+Quando Jesus nasceu em Belém, Deus não escolheu um palácio brilhante, mas um estábulo simples. O próprio Deus tornou-se uma criança para estar bem pertinho de nós e dizer-nos: "Eu vejo-te, eu amo-te e nunca te vou deixar sozinho(a)."
 
-Mesmo longe de casa, eles rapidamente receberam visitas. Anjos anunciaram a boa notícia aos pastores, que vieram ver o bebê. Jesus também recebeu a visita de três reis magos, que fizeram uma longa viagem para lhe trazer presentes!
+Esta promessa é para ti hoje! Tu és infinitamente precioso(a) aos olhos de Deus.
 
-Jesus veio trazer alegria, paz e esperança ao mundo inteiro.
+Do fundo do meu coração, desejo-te um Natal maravilhoso, cheio de alegria, esperança e momentos felizes com a tua família e os teus amigos, e que Deus abençoe muito o teu Ano Novo!
 
-Desejo que essa luz também encha seu coração e que você tenha um Natal muito feliz!
-
+Com muito carinho,
 
 %s
 """,
-    "spa": """Hola %s
+    "spa": """Hola %s,
 
+¿Tú también estás muy emocionado(a) por recibir regalos? En Navidad celebramos el regalo más grande y maravilloso que Dios nos ha dado: ¡Jesús!
 
-¡Buenas noticias desde Belén!
+Cuando Jesús nació en Belén, Dios no eligió un palacio brillante, sino un sencillo establo. El mismo Dios se hizo niño para estar muy cerca de nosotros y decirnos: "Te veo, te amo y nunca te dejaré solo(a)."
 
-En un pequeño establo, lejos de aquí, nació Jesús, un pequeño bebé rodeado de amor. María y José habían viajado a Belén y no encontraron un alojamiento mejor. Así fue como Jesús vino al mundo en un sencillo pesebre. Estaban lejos de su hogar y, aun así, pronto recibieron visitas. Los ángeles anunciaron la buena noticia, y los pastores vinieron a ver al bebé. Incluso los tres sabios emprendieron el camino y llevaron regalos a Jesús. Jesús vino para traer alegría, paz y esperanza a todo el mundo.
+¡Esta promesa es para ti personalmente hoy! Eres infinitamente precioso(a) a los ojos de Dios.
 
-Te deseo que esta luz ilumine también tu corazón y te regale muchos momentos felices en Navidad.
+Desde el fondo de mi corazón, te deseo una Navidad maravillosa, llena de alegría, esperanza y momentos felices con tu familia y tus amigos, ¡y las bendiciones de Dios para el Año Nuevo!
 
-¡Feliz Navidad!
-
+Con mucho cariño,
 
 %s
 """,
