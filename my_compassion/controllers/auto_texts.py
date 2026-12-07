@@ -44,15 +44,15 @@ Com muito carinho,
 """,
     "spa": """Hola %s,
 
-¿Tú también estás muy emocionado(a) por recibir regalos? En Navidad celebramos el regalo más grande y maravilloso que Dios nos ha dado: ¡Jesús!
+¿A ti también te hacen tanta ilusión los regalos? En Navidad celebramos el regalo más grande y hermoso que Dios nos ha hecho a las personas: ¡Jesús!
 
-Cuando Jesús nació en Belén, Dios no eligió un palacio brillante, sino un sencillo establo. El mismo Dios se hizo niño para estar muy cerca de nosotros y decirnos: "Te veo, te amo y nunca te dejaré solo(a)."
+Cuando Jesús nació en Belén, Dios no eligió un palacio resplandeciente, sino un sencillo establo. Dios mismo se hizo hombre para estar muy cerca de nosotros y decirnos: «Te veo, te amo y nunca te dejaré solo/a».
 
-¡Esta promesa es para ti personalmente hoy! Eres infinitamente precioso(a) a los ojos de Dios.
+¡Esta promesa es válida también hoy para ti de manera muy personal! Eres infinitamente valioso/a a los ojos de Dios.
 
-Desde el fondo de mi corazón, te deseo una Navidad maravillosa, llena de alegría, esperanza y momentos felices con tu familia y tus amigos, ¡y las bendiciones de Dios para el Año Nuevo!
+¡Te deseo de todo corazón una maravillosa Navidad llena de alegría, esperanza, lindos momentos con tu familia y tus amigos, y que la bendición de Dios te acompañe en el año nuevo!
 
-Con mucho cariño,
+Un fuerte abrazo,
 
 %s
 """,
