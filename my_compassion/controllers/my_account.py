@@ -186,6 +186,8 @@ class MyAccountController(CustomerPortal):
             params["child_id"] = child_id
         if template_id:
             params["template_id"] = template_id
+        if "auto_christmas" in kwargs:
+            params["auto_christmas"] = kwargs["auto_christmas"]
 
         if params:
             target += f"?{urlencode(params)}"
