@@ -74,6 +74,24 @@ class Website(models.Model):
         " The first website of the company with a reviewer is used. When none"
         " has one, only a note is left on the new contact.",
     )
+    # Each value names a strategy of compassion.child: the list is ordered by
+    # its method _my2_children_order_<value> (see _my2_available_children).
+    # A module adds a strategy with selection_add (and
+    # ondelete={"<value>": "set default"}, the field being required) plus
+    # that one method.
+    my2_child_list_order = fields.Selection(
+        [
+            ("waiting", "Longest waiting first"),
+            ("mix_countries", "Mix countries"),
+        ],
+        string="Child List Order",
+        required=True,
+        default="waiting",
+        help="Order of the children waiting for a sponsor on the MyCompassion"
+        " list. Longest waiting first: the children who have been waiting the"
+        " longest come first. Mix countries: the longest-waiting child of each"
+        " country first, then the second of each country, and so on.",
+    )
 
     def sale_get_order(self, force_create=False):
         """Each cart stays on its website. The websites of a domain share the
@@ -192,6 +210,13 @@ class Website(models.Model):
                 limit=1,
             )
         )
+
+    def _my2_uses_compassion_theme(self):
+        """Whether the website uses theme_compassion_2025, whose components the
+        branded error pages call: they only exist on such websites. Read as
+        superuser, since the visitor may not read modules."""
+        self.ensure_one()
+        return self.sudo().theme_id.name == "theme_compassion_2025"
 
     def _my2_donation_products(self, domain=None, order=None):
         """The donation products (funds and gifts) the website's company

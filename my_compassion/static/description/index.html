@@ -414,6 +414,16 @@ donor’s. Once the sponsorship is confirmed, a note on that contact
 links the donor, and the to-do asks the reviewer to check whether it
 is the same person. The first website of the company with a reviewer
 is used; without one, only the note is left.</li>
+<li><tt class="docutils literal">my2_child_list_order</tt> (“Child List Order”, in Website →
+Settings): the order of the children waiting for a sponsor on
+<tt class="docutils literal">/my2/sponsorships</tt>. <tt class="docutils literal">waiting</tt> (the default) shows the
+longest-waiting children first; <tt class="docutils literal">mix_countries</tt> takes the
+longest-waiting child of each country, then the second of each
+country, and so on. Each value is ordered by the
+<tt class="docutils literal">compassion.child</tt> method <tt class="docutils literal">_my2_children_order_&lt;value&gt;</tt>: a
+module adds an order with a <tt class="docutils literal">selection_add</tt> on the field (with
+<tt class="docutils literal"><span class="pre">ondelete={&quot;&lt;value&gt;&quot;:</span> &quot;set default&quot;}</tt>) and that one method, which
+returns one page of children in a total, stable order.</li>
 </ul>
 </li>
 <li><strong>Payment providers</strong>: the donation checkout embeds the standard Odoo
