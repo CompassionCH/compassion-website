@@ -8,6 +8,7 @@
 ##############################################################################
 import base64
 import io
+import mimetypes
 import re
 import zipfile
 
@@ -26,7 +27,6 @@ from .website_utils import safe_int
 PICTURES_PER_PAGE = 12
 THUMBNAIL_URL = "/web/image/compassion.child.pictures/{id}/fullshot/400x533"
 PICTURE_URL = "/web/image/compassion.child.pictures/{id}/fullshot"
-EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"}
 
 
 def _sponsored_children(partner):
@@ -43,16 +43,15 @@ def _visible_sponsorships(partner):
 
 
 def _file_name(child, picture, used):
-    """A readable file name like Amina_2025-09-14.jpg, unique within used."""
     name = re.sub(r"[^\w-]+", "_", child.preferred_name or "picture").strip("_")
     stem = f"{name}_{picture.date or picture.id}"
     raw = base64.b64decode(picture.fullshot)
-    extension = EXTENSIONS.get(guess_mimetype(raw), "jpg")
-    file_name = f"{stem}.{extension}"
+    extension = mimetypes.guess_extension(guess_mimetype(raw)) or ".jpg"
+    file_name = f"{stem}{extension}"
     count = 1
     while file_name in used:
         count += 1
-        file_name = f"{stem}_{count}.{extension}"
+        file_name = f"{stem}_{count}{extension}"
     used.add(file_name)
     return file_name, raw
 
