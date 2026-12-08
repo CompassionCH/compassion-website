@@ -431,8 +431,13 @@ class MyCompassionChildrenController(http.Controller):
 
         records = []
         has_more_records = False
+        pictures_count = None
 
         if access_scope == "sponsor":
+            sponsorship = child.my_sponsorship_id
+            # Same children as the Pictures page (see my2_child_pictures).
+            if sponsorship.can_show_on_my_compassion and sponsorship.state != "draft":
+                pictures_count = len(child._my2_visible_pictures())
             offset = max(0, safe_int(kwargs.get("offset"), 0))
             limit = max(1, safe_int(kwargs.get("limit"), 9))
 
@@ -464,6 +469,7 @@ class MyCompassionChildrenController(http.Controller):
                 "google_custom_map_id": google_custom_map_id,
                 "timezone": child.sudo().project_id.timezone,
                 "birthday_formatted": birthday_formatted,
+                "pictures_count": pictures_count,
             },
         )
 
