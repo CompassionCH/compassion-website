@@ -13,8 +13,48 @@
   margin-bottom: 0.25rem;
 }
 
+/* Avatar and title, filter and "Download all" stay on one line from
+   tablets up; on phones the filter and button share the line below. */
+.my2-pictures-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my2-pictures-tools {
+  flex: 0 0 auto;
+}
+
+.my2-pictures-tools .SelectComponent {
+  width: 170px;
+}
+
 .my2-pictures-tools .custom-select {
-  min-width: 260px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.my2-pictures-tools .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .my2-pictures-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .my2-pictures-tools {
+    width: 100%;
+  }
+
+  .my2-pictures-tools > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .my2-pictures-tools .SelectComponent {
+    width: 100%;
+  }
 }
 
 .my2-pictures-empty .icon-image01 {
