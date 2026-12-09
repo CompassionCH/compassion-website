@@ -87,7 +87,10 @@ class MyCompassionUserController(http.Controller):
 
         if vals_to_update:
             # When an address component is changed, reset the linked zip_id
-            if any(k in vals_to_update for k in ["city", "zip", "country_id"]):
+            # (base_location: Swiss databases only, Nordic has no such field)
+            if "zip_id" in partner._fields and any(
+                k in vals_to_update for k in ["city", "zip", "country_id"]
+            ):
                 vals_to_update["zip_id"] = False
 
             # getting old values for email notification of the changes;
