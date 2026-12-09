@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Page: My Compassion 2 Child Pictures Page
+
+    Description:
+    All the pictures of one sponsored child, newest first, with a viewer, a
+    download button per picture and a download of all of them as a zip.
+    A drop-down switches to the pictures of another sponsored child.
+
+    Used in route:
+    - /my2/children/pictures?child_id=<id>
+
+    Injected data:
+    - child (record): the child shown
+    - children (records): the sponsored children for the switcher
+    - pictures_count (dict): number of visible pictures per child id
+    - pictures (list of dict): id, thumbnail_url, url, download_url, is_new,
+      date, age
+    - per_page (int): pictures shown at first and added by "Show more"
+    - sponsorship (record): the user's sponsorship of the child
+    - is_ended (bool): the sponsorship has ended (pictures up to its end only)
+    - is_pending (bool): the sponsorship is being confirmed
+    - texts (dict): the sentences that hold the child's name or a number,
+      built in Python so that each one is a single translatable term
+-->
+<odoo>
+  <template id="my2_child_pictures_page" name="My Compassion 2 Child Pictures Page">
+    <t t-set="additional_title">Pictures</t>
+    <t t-call="website.layout">
+      <div class="container my2-child-pictures pt-4 pb-5">
+        <div class="single-column">
+          <a
+            class="my2-pictures-back d-inline-flex align-items-center text-core-blue mb-3"
+            t-att-href="'/my2/children/%s' % child.id"
+          >
+            <i class="icon-chevron-left me-1" />
+            <span t-out="texts['back']" />
+          </a>
+          <!-- Child header, switcher and Download all -->
+          <div
+            class="my2-pictures-head d-flex flex-wrap flex-lg-nowrap align-items-center gap-3 pb-3 mb-4 border-bottom"
+          >
+            <img
+              class="my2-pictures-avatar rounded-circle flex-shrink-0"
+              t-att-src="'/web/image/compassion.child/%s/portrait' % child.id"
+              alt=""
+            />
+            <div class="my2-pictures-info">
+              <t t-call="theme_compassion_2025.TitleComponent">
+                <t t-set="title_content" t-value="texts['title']" />
+                <t t-set="color" t-value="'core-blue'" />
+                <t t-set="underline_color" t-value="'low-yellow'" />
+                <t t-set="show_underline" t-value="True" />
+                <t t-set="title_size" t-value="'sm'" />
+                <t t-set="align_sm" t-value="'left'" />
+              </t>
+              <p class="text-low-grey mb-0">
+                <t t-out="texts['count']" />
+                <t t-if="child.field_office_id.country_id">
+                · <t t-out="child.field_office_id.country_id.name" />
+              </t>
+              </p>
+            </div>
+            <div class="my2-pictures-tools d-flex align-items-end gap-2">
+              <div t-if="len(children) &gt; 1">
+                <label
+                  for="my2PicturesChild"
+                  class="d-block fw-bold text-core-blue small mb-1"
+                >Show pictures of</label>
+                <t t-call="theme_compassion_2025.SelectComponent">
+                  <t t-set="id" t-value="'my2PicturesChild'" />
+                  <t t-set="name" t-value="'child_id'" />
+                  <t t-foreach="children" t-as="option_child">
+                    <option
+                      t-att-value="option_child.id"
+                      t-att-selected="'selected' if option_child == child else None"
+                    >
+                    <t t-out="option_child.preferred_name" /> (<t
+                      t-out="pictures_count.get(option_child.id, 0)"
+                    />)
+                  </option>
+                  </t>
+                </t>
+              </div>
+              <t t-if="pictures" t-call="theme_compassion_2025.ThemedButtonComponent">
+                <t t-set="variant" t-value="'compact'" />
+                <t t-set="variation" t-value="'hollow'" />
+                <t t-set="label">Download all</t>
+                <t t-set="icon" t-value="'icon-download01'" />
+                <t t-set="color" t-value="'core-blue'" />
+                <t t-set="icon_color" t-value="'core-blue'" />
+                <t t-set="text_color" t-value="'core-blue'" />
+                <t
+                  t-set="href"
+                  t-value="'/my2/children/pictures/download?child_id=%s' % child.id"
+                />
+              </t>
+            </div>
+          </div>
+          <p t-if="texts['ended']" class="text-low-grey" t-out="texts['ended']" />
+          <!-- Empty state -->
+          <div
+            t-if="not pictures"
+            class="my2-pictures-empty d-flex align-items-center gap-3 bg-high-eggshell p-4"
+          >
+            <i class="icon-image01 text-core-blue flex-shrink-0" />
+            <p class="mb-0">
+              <t t-if="is_ended">
+                <strong class="d-block text-dark-blue" t-out="texts['empty_ended']" />
+              </t>
+              <t t-else="">
+                <strong class="d-block text-dark-blue" t-out="texts['empty']" />
+                <t t-if="is_pending">Your sponsorship is being confirmed.</t>
+                <t t-out="texts['empty_hint']" />
+              </t>
+            </p>
+          </div>
+          <!-- Grid: every picture is rendered for the viewer, the ones after
+             the first page stay hidden (and not loaded) until "Show more". -->
+          <t t-if="pictures">
+            <ul
+              class="my2-pictures-grid row row-cols-2 row-cols-md-3 g-3 g-md-4 list-unstyled"
+              t-att-data-per-page="per_page"
+              t-att-data-child-name="child.preferred_name"
+            >
+              <li
+                t-foreach="pictures"
+                t-as="picture"
+                t-attf-class="col my2-picture-tile #{'d-none' if picture_index &gt;= per_page else ''}"
+                t-att-data-index="str(picture_index)"
+                t-att-data-url="picture['url']"
+                t-att-data-download-url="picture['download_url']"
+                t-att-data-date="picture['date']"
+                t-att-data-age="picture['age']"
+              >
+                <a
+                  class="my2-picture-thumb d-block position-relative overflow-hidden bg-low-eggshell"
+                  t-att-href="picture['url']"
+                >
+                  <img
+                    t-att-src="picture['thumbnail_url']"
+                    loading="lazy"
+                    t-att-alt="'%s, %s' % (child.preferred_name, picture['date'])"
+                  />
+                  <span
+                    t-if="picture['is_new']"
+                    class="badge rounded-pill bg-low-yellow text-dark-blue position-absolute top-0 start-0 m-2"
+                  >New</span>
+                </a>
+                <div class="d-flex align-items-center gap-2 mt-2">
+                  <div class="my2-picture-caption lh-sm">
+                    <span
+                      class="d-block fw-bold text-dark-blue"
+                      t-out="picture['date']"
+                    />
+                    <span class="small text-low-grey" t-out="picture['age']" />
+                  </div>
+                  <a
+                    class="my2-picture-download btn btn--compact-hollow-icon-only btn--radius-pill border border-2 border-core-blue text-core-blue btn--invert-hover ms-auto"
+                    style="--btn-color: var(--core-blue); --btn-text-color: var(--pure-white);"
+                    t-att-href="picture['download_url']"
+                    title="Download this picture"
+                    aria-label="Download this picture"
+                  >
+                    <i class="icon-download01" />
+                  </a>
+                </div>
+              </li>
+            </ul>
+            <div
+              t-if="len(pictures) &gt; per_page"
+              class="my2-pictures-more text-center mt-4"
+            >
+              <p class="text-low-grey mb-2">
+              <span class="my2-pictures-shown" t-out="per_page" /> of <t
+                t-out="len(pictures)"
+              /> pictures
+            </p>
+              <t t-call="theme_compassion_2025.ThemedButtonComponent">
+                <t t-set="id" t-value="'my2PicturesMore'" />
+                <t t-set="variant" t-value="'default'" />
+                <t t-set="variation" t-value="'hollow'" />
+                <t t-set="label">Show more pictures</t>
+                <t t-set="color" t-value="'core-blue'" />
+                <t t-set="text_color" t-value="'core-blue'" />
+              </t>
+            </div>
+            <!-- Viewer -->
+            <div
+              class="my2-pictures-viewer bg-dark-blue text-pure-white"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Picture viewer"
+              hidden="hidden"
+            >
+              <div class="d-flex align-items-center gap-3 p-3">
+                <img
+                  class="my2-pictures-viewer-avatar rounded-circle"
+                  t-att-src="'/web/image/compassion.child/%s/portrait' % child.id"
+                  alt=""
+                />
+                <div class="lh-sm">
+                  <strong class="d-block" t-out="child.preferred_name" />
+                  <span class="my2-pictures-viewer-caption small" />
+                </div>
+                <button
+                  type="button"
+                  class="my2-pictures-viewer-btn my2-pictures-viewer-close ms-auto"
+                  aria-label="Close"
+                >
+                  <i class="icon-x-close" />
+                </button>
+              </div>
+              <div
+                class="my2-pictures-viewer-body d-flex align-items-center justify-content-center gap-3 px-3"
+              >
+                <button
+                  type="button"
+                  class="my2-pictures-viewer-btn my2-pictures-viewer-prev"
+                  aria-label="Previous picture"
+                >
+                  <i class="icon-chevron-left" />
+                </button>
+                <img class="my2-pictures-viewer-img" src="" alt="" />
+                <button
+                  type="button"
+                  class="my2-pictures-viewer-btn my2-pictures-viewer-next"
+                  aria-label="Next picture"
+                >
+                  <i class="icon-chevron-right" />
+                </button>
+              </div>
+              <div class="d-flex align-items-center justify-content-center gap-3 p-3">
+                <span class="my2-pictures-viewer-counter small" />
+                <t t-call="theme_compassion_2025.ThemedButtonComponent">
+                  <t t-set="id" t-value="'my2PicturesViewerDownload'" />
+                  <t t-set="variant" t-value="'default'" />
+                  <t t-set="variation" t-value="'filled'" />
+                  <t t-set="label">Download this picture</t>
+                  <t t-set="icon" t-value="'icon-download01'" />
+                  <t t-set="color" t-value="'mid-yellow'" />
+                  <t t-set="icon_color" t-value="'dark-blue'" />
+                  <t t-set="text_color" t-value="'dark-blue'" />
+                  <t t-set="href" t-value="pictures[0]['download_url']" />
+                </t>
+              </div>
+            </div>
+          </t>
+        </div>
+      </div>
+    </t>
+  </template>
+</odoo>

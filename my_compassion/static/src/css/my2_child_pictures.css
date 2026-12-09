@@ -1,0 +1,197 @@
+/*
+    Pictures page of a sponsored child: templates/pages/my2_child_pictures.xml
+    Colours come from the theme palette variables (theme_compassion_2025).
+*/
+
+.my2-pictures-avatar {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+}
+
+.my2-pictures-head .title-component {
+  margin-bottom: 0.25rem;
+  text-align: left;
+}
+
+/* Title and underline left-aligned at all widths, like the count line. */
+.my2-pictures-head .title-underline {
+  margin-left: 0;
+}
+
+/* Avatar and title, filter and "Download all" stay on one line from
+   desktops up; below that the filter and button share the line below. */
+.my2-pictures-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my2-pictures-tools {
+  flex: 0 0 auto;
+}
+
+.my2-pictures-tools .SelectComponent {
+  width: 170px;
+}
+
+.my2-pictures-tools .custom-select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.my2-pictures-tools .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .my2-pictures-avatar {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .my2-pictures-tools {
+    width: 100%;
+  }
+
+  .my2-pictures-tools > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .my2-pictures-tools .SelectComponent {
+    width: 100%;
+  }
+}
+
+.my2-pictures-empty .icon-image01 {
+  font-size: 3rem;
+}
+
+/* Portrait 3:4 tiles, square corners */
+.my2-picture-thumb {
+  aspect-ratio: 3 / 4;
+  cursor: zoom-in;
+}
+
+.my2-picture-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s;
+}
+
+/* Date on one line next to the download button */
+.my2-picture-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my2-picture-caption > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 575.98px) {
+  .my2-picture-caption > span:first-child {
+    font-size: 0.875rem;
+  }
+}
+
+.my2-picture-thumb:hover img {
+  transform: scale(1.03);
+}
+
+/* Full-screen viewer */
+.my2-pictures-viewer {
+  position: fixed;
+  inset: 0;
+  /* Above the theme's mobile bottom menu (.my2-bottom-nav, $zindex-fixed + 100) */
+  z-index: 1140;
+  display: flex;
+  flex-direction: column;
+}
+
+.my2-pictures-viewer[hidden] {
+  display: none;
+}
+
+.my2-pictures-viewer-avatar {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+
+.my2-pictures-viewer-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.my2-pictures-viewer-img {
+  max-height: calc(100vh - 190px);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.my2-pictures-viewer-btn {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--pure-white);
+  background: transparent;
+  color: var(--pure-white);
+}
+
+.my2-pictures-viewer-btn:hover,
+.my2-pictures-viewer-btn:focus-visible {
+  background: var(--pure-white);
+  color: var(--dark-blue);
+}
+
+@media (max-width: 767px) {
+  .my2-pictures-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .my2-pictures-tools {
+    width: 100%;
+  }
+
+  .my2-pictures-tools .custom-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .my2-pictures-viewer-body {
+    padding: 0 !important;
+  }
+
+  .my2-pictures-viewer-prev,
+  .my2-pictures-viewer-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    background: var(--dark-blue);
+  }
+
+  .my2-pictures-viewer-prev {
+    left: 8px;
+  }
+
+  .my2-pictures-viewer-next {
+    right: 8px;
+  }
+
+  .my2-pictures-viewer-img {
+    max-height: calc(100vh - 170px);
+  }
+}

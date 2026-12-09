@@ -170,6 +170,25 @@ class CompassionChild(models.Model):
             base_url = child.get_base_url().rstrip("/")
             child.sponsorship_url = f"{base_url}/my2/new-sponsorship/{child.id}"
 
+    def _my2_visible_pictures(self):
+        """The pictures of the child the current user may see in MyCompassion,
+        newest first: all of them, also from before the sponsorship, but only
+        up to the end date when the user's sponsorship has ended. A child the
+        sponsor has stopped sponsoring may have another sponsor since.
+
+        The caller checks that the user sponsors the child.
+        """
+        self.ensure_one()
+        domain = [("child_id", "=", self.id)]
+        sponsorship = self.my_sponsorship_id
+        if sponsorship.state == "terminated" and sponsorship.end_date:
+            domain.append(("date", "<=", sponsorship.end_date.date()))
+        return (
+            self.env["compassion.child.pictures"]
+            .sudo()
+            .search(domain, order="date desc, id desc")
+        )
+
     def get_education_status_data(self):
         """
         Returns a dictionary with education status

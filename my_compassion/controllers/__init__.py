@@ -15,6 +15,7 @@ from . import (
     auto_texts,
     my_account,
     my2_children,
+    my2_child_pictures,
     my2_donations,
     my2_letters,
     my2_user,
