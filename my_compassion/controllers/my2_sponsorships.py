@@ -14,7 +14,7 @@ from dateutil.relativedelta import relativedelta
 from werkzeug.exceptions import BadRequest, NotFound
 
 from odoo import Command, fields, http
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
 from odoo.tools.translate import _
 
@@ -96,6 +96,25 @@ def _get_reservation_uuid():
             reservation_uuid = request.env.user.partner_id.uuid
         request.session["reservation_uuid"] = reservation_uuid
     return reservation_uuid
+
+
+def _handle_child_access_error(exception):
+    """A child taken since the visitor's list was loaded is unpublished, so
+    Odoo's record access check fails before the controller runs. The page it
+    redirects to never names the child: ids must not reveal sponsored children."""
+    if not isinstance(exception, AccessError):
+        return None
+    query = urlencode(
+        {
+            "sponsorship_type": request.httprequest.args.get(
+                "sponsorship_type", "standard"
+            )
+        }
+    )
+    url = f"/my2/new-sponsorship/unavailable?{query}"
+    # request.lang is known here, the context lang only after this check
+    url = request.env["ir.http"]._url_for(url, lang_code=request.lang.code)
+    return request.redirect(url)
 
 
 class MyCompassionSponsorshipsController(http.Controller):
@@ -282,10 +301,27 @@ class MyCompassionSponsorshipsController(http.Controller):
 
 class MyCompassionNewSponsorshipController(http.Controller):
     @http.route(
+        "/my2/new-sponsorship/unavailable",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+    )
+    def wizard_child_unavailable(self, sponsorship_type="standard", **kwargs):
+        return request.render(
+            "my_compassion.child_unavailable_page",
+            {
+                "child": request.env["compassion.child"],
+                "sponsorship_type": sponsorship_type,
+            },
+        )
+
+    @http.route(
         '/my2/new-sponsorship/<model_safe("compassion.child"):child>',
         type="http",
         auth="public",
         website=True,
+        handle_params_access_error=_handle_child_access_error,
     )
     def wizard_start(self, child, sponsorship_type="standard", **kwargs):
         """
@@ -297,8 +333,13 @@ class MyCompassionNewSponsorshipController(http.Controller):
         with the initial wizard page.
         """
         child = child.sudo()
-        if not child.exists() or child.state not in child._available_states():
+        if not child.exists():
             raise NotFound()
+        if child.state not in child._available_states():
+            return request.render(
+                "my_compassion.child_unavailable_page",
+                {"child": child, "sponsorship_type": sponsorship_type},
+            )
         # Write&Pray is Switzerland-only; see my2_render_write_and_pray_page.
         if (
             sponsorship_type == "write_and_pray"

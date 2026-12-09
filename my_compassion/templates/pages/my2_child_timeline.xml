@@ -70,6 +70,16 @@
                 >
                                     Pending activation
                                 </span>
+                <t
+                  t-set="resume_url"
+                  t-value="compassion_child.my_sponsorship_id._my2_resume_payment_url()"
+                />
+                <div t-if="resume_url" class="mt-2">
+                  <a
+                    t-att-href="resume_url"
+                    class="btn btn-primary btn-sm"
+                  >Complete payment</a>
+                </div>
               </div>
             </div>
             <div
