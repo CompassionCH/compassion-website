@@ -19,8 +19,15 @@ from odoo.addons.auth_signup_verify_email.controllers.main import SignupVerifyEm
 
 class RegistrationController(SignupVerifyEmail):
     def _signup_consent_required(self, token):
-        """Consent is asked at any signup without a token, and on any token
-        (invitation or reset) whose partner has not consented yet."""
+        """Whether this signup must accept the legal terms.
+
+        Shared by every path that sets a password or creates an account from
+        the signup and reset forms: /web/signup with or without a password,
+        /web/reset_password with a token, and a token kept in the session.
+        Consent is asked at any signup without a token, and on any token
+        (invitation or reset) whose partner has not consented yet, except for
+        internal users: the terms are those of the donors' websites.
+        """
         if token:
             partner = (
                 request.env["res.partner"]
@@ -29,7 +36,11 @@ class RegistrationController(SignupVerifyEmail):
                     token, check_validity=True, raise_exception=True
                 )
             )
-            return not partner.legal_agreement_date
+            internal = any(
+                user._is_internal()
+                for user in partner.with_context(active_test=False).user_ids
+            )
+            return not partner.legal_agreement_date and not internal
         return request.httprequest.path.rstrip("/").endswith("/web/signup")
 
     def get_auth_signup_qcontext(self):

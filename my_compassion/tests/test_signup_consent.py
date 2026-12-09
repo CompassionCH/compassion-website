@@ -100,7 +100,12 @@ class TestSignupConsent(HttpCase):
         return values
 
     def _invitation(
-        self, date=False, existing_user=False, signup_type="signup", login=None
+        self,
+        date=False,
+        existing_user=False,
+        signup_type="signup",
+        login=None,
+        group="base.group_portal",
     ):
         partner = self.env["res.partner"].create(
             {
@@ -115,7 +120,7 @@ class TestSignupConsent(HttpCase):
                     "name": partner.name,
                     "login": partner.email,
                     "partner_id": partner.id,
-                    "groups_id": [(6, 0, self.env.ref("base.group_portal").ids)],
+                    "groups_id": [(6, 0, self.env.ref(group).ids)],
                 }
             )
         partner.signup_prepare(signup_type=signup_type)
@@ -335,12 +340,35 @@ class TestSignupConsent(HttpCase):
                 self.env.invalidate_all()
                 self.assertFalse(partner.legal_agreement_date)
                 self.assertEqual(partner.signup_type, "reset")
+                before = fields.Datetime.now()
                 page = self._post(
                     {**values, "privacy_policy": "accepted"}, path=path, token=token
                 )
                 self.assertLess(page.status_code, 400)
                 self.env.invalidate_all()
-                self.assertTrue(partner.legal_agreement_date)
+                self.assertGreaterEqual(partner.legal_agreement_date, before)
+                self.assertLessEqual(partner.legal_agreement_date, datetime.now())
+
+    def test_internal_user_reset_never_asks_consent(self):
+        for path in ("/web/reset_password", "/web/signup"):
+            with self.subTest(path=path):
+                self.authenticate(None, None)
+                partner, token = self._invitation(
+                    existing_user=True,
+                    signup_type="reset",
+                    login=f"staff-{path.rsplit('/', 1)[-1]}@example.org",
+                    group="base.group_user",
+                )
+                self._assert_checkbox(
+                    self.url_open(path + "?" + urlencode({"token": token})),
+                    required=False,
+                )
+                page = self._post(self._values(partner.email), path=path, token=token)
+                self.assertLess(page.status_code, 400)
+                self.assertNotIn(CONSENT_ERROR, page.text)
+                self.env.invalidate_all()
+                self.assertFalse(partner.signup_type)
+                self.assertFalse(partner.legal_agreement_date)
 
     def test_invalid_token_cannot_create_user(self):
         for password in (False, True):
