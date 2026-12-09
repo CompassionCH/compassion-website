@@ -269,6 +269,68 @@ class TestPossibleDuplicateFlag(UnverifiedSignupCase):
         self._confirm(sponsorship)
         self.assertFalse(self._notes(sponsorship.partner_id))
 
+    def test_a_donor_of_another_company_is_not_flagged(self):
+        other_company = self.env["res.company"].create({"name": "Other Company"})
+        self.donor.company_id = other_company
+        sponsorship = self._sign_up(firstname="Known", lastname="Donor")
+        self._confirm(sponsorship)
+        self.assertFalse(self._notes(sponsorship.partner_id))
+        self.assertFalse(self._activities(sponsorship.partner_id))
+
+    def _invitation_jobs(self, partner, confirm_with=None):
+        """Confirm with a portal invitation config, as a country module
+        has one, and return the invitations sent to the partner."""
+        template = self.env["mail.template"].create(
+            {
+                "name": "Invitation Test",
+                "model_id": self.env.ref(
+                    "partner_communication.model_partner_communication_job"
+                ).id,
+                "subject": "Invitation Test",
+                "body_html": "<p>Invitation Test</p>",
+            }
+        )
+        config = self.env["partner.communication.config"].create(
+            {
+                "name": "Invitation Test",
+                "model_id": self.env.ref("base.model_res_partner").id,
+                "send_mode": "digital",
+                "email_template_id": template.id,
+            }
+        )
+        with patch.object(
+            self.registry["recurring.contract"],
+            "_my2_portal_invitation_config",
+            lambda contracts: config,
+        ):
+            self._confirm(confirm_with)
+        return self.env["partner.communication.job"].search(
+            [("config_id", "=", config.id), ("partner_id", "=", partner.id)]
+        )
+
+    def test_a_visitor_with_a_known_donors_email_is_not_invited(self):
+        # the donor may log in with that email: an account on the
+        # visitor's contact would be a second one
+        self.env["res.users"].with_context(no_reset_password=True).create(
+            {
+                "login": DONOR_EMAIL,
+                "partner_id": self.donor.id,
+                "groups_id": [Command.set(self.env.ref("base.group_portal").ids)],
+            }
+        )
+        sponsorship = self._sign_up(firstname="Known", lastname="Donor")
+        partner = sponsorship.partner_id
+        self.assertFalse(self._invitation_jobs(partner, sponsorship))
+        # the reviewer is still told, and the note says why
+        self.assertIn("no account invitation was sent", self._notes(partner).body)
+
+    def test_a_visitor_with_a_new_email_is_invited(self):
+        sponsorship = self._sign_up(
+            email="brand-new-sponsor@example.org", firstname="New", lastname="One"
+        )
+        partner = sponsorship.partner_id
+        self.assertEqual(len(self._invitation_jobs(partner, sponsorship)), 1)
+
     def test_a_failing_flag_never_breaks_the_confirmation(self):
         sponsorship = self._sign_up(firstname="Known", lastname="Donor")
 

@@ -135,14 +135,28 @@ class Partner(models.Model):
                 exc_info=True,
             )
 
-    def _my2_post_possible_duplicate(self, company):
-        known = self.search(
-            [
-                ("email_normalized", "=", self.email_normalized),
-                ("id", "!=", self.id),
-                ("my2_email_unverified", "=", False),
-            ]
+    def _my2_known_donors(self, company):
+        """The verified partners of this company (or of none) who have the
+        email of this visitor-made partner: the donors it may be a
+        duplicate of. Read as the superuser, whoever triggers it."""
+        self.ensure_one()
+        if not self.my2_email_unverified or not self.email_normalized:
+            return self.browse()
+        return (
+            self.with_user(SUPERUSER_ID)
+            .search(
+                [
+                    ("email_normalized", "=", self.email_normalized),
+                    ("id", "!=", self.id),
+                    ("my2_email_unverified", "=", False),
+                    ("company_id", "in", [company.id, False]),
+                ]
+            )
+            .with_env(self.env)
         )
+
+    def _my2_post_possible_duplicate(self, company):
+        known = self._my2_known_donors(company)
         if not known:
             return
         websites = self.env["website"].search([("company_id", "=", company.id)])
@@ -158,9 +172,11 @@ class Partner(models.Model):
         note = Markup(
             partner.env._(
                 "A visitor sponsored with the email of %(partners)s. Nothing"
-                " proves it is the same person. Check with them. If it is, move"
-                " this contact's sponsorship onto them, into their existing"
-                " collection group, then archive this contact."
+                " proves it is the same person, so no account invitation was"
+                " sent. Check with them. If it is, move this contact's"
+                " sponsorship onto them, into their existing collection group,"
+                " then archive this contact. If it is not, send the account"
+                " invitation from this contact."
             )
         ) % {"partners": Markup(", ").join(p._get_html_link() for p in known)}
         partner.message_post(body=note, subtype_xmlid="mail.mt_note")

@@ -751,8 +751,15 @@ class RecurringContract(models.Model):
     def _my2_on_signup_confirmed(self):
         """What waits for a signup to be confirmed, with the sponsor's real
         name: their portal invitation, and the staff check of a visitor who
-        used the email of a known donor."""
-        self._my2_send_portal_invitation()
+        used the email of a known donor.
+
+        Such a visitor gets no invitation: the donor may already log in
+        with that email, and an account on this contact would be a second
+        one. The staff note says so, and the reviewer decides.
+        """
+        self.filtered(
+            lambda c: not c.partner_id._my2_known_donors(c.company_id)
+        )._my2_send_portal_invitation()
         for contract in self:
             contract.partner_id._my2_flag_possible_duplicate(contract.company_id)
 
