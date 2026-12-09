@@ -85,12 +85,52 @@ Injected data:
                 novalidate="novalidate"
               >
                 <div class="row col-12 mb-3">
-                  <t t-call="theme_compassion_2025.FormFieldComponent">
-                    <t t-set="label">My reference</t>
+                  <!-- FormFieldComponent's label is plain text: no room for the help icon -->
+                  <div class="form-field-component">
+                    <label class="text-core-blue body-small bold mb-1">
+                      My reference
+                      <button
+                      type="button"
+                      class="icon-help-circle text-mid-grey ms-1"
+                      data-bs-toggle="modal"
+                      data-bs-target="#my-reference-modal"
+                      aria-label="What is my reference?"
+                    />
+                    </label>
                     <div>
                       <t t-out="partner.ref if partner.ref else ''" />
                     </div>
-                  </t>
+                  </div>
+                  <div
+                    class="modal fade"
+                    id="my-reference-modal"
+                    tabindex="-1"
+                    aria-labelledby="my-reference-modal-title"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-dialog-centered">
+                      <div class="modal-content border-0">
+                        <div
+                          class="modal-header border-0 bg-low-blue d-flex align-items-center justify-content-between"
+                        >
+                          <h5
+                            id="my-reference-modal-title"
+                            class="modal-title text-pure-white"
+                          >My reference</h5>
+                          <button
+                            type="button"
+                            class="icon-x-circle text-pure-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                          />
+                        </div>
+                        <div class="modal-body">
+                          Your reference number helps us identify you and your sponsorship when you
+                          contact our sponsor service. Please keep it at hand when you contact us.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div class="row col-12 mb-3">
                   <t t-call="theme_compassion_2025.FormFieldComponent">
