@@ -188,7 +188,6 @@
             "my_compassion/static/src/js/child_profile_tabs.js",
             "my_compassion/static/src/js/child_profile_timeline.js",
             "my_compassion/static/src/js/my2_child_center_weather_time.js",
-            "my_compassion/static/src/js/error_page_redirect.js",
             "my_compassion/static/src/js/my2_user_settings.js",
             # client templates
             "my_compassion/static/src/xml/toast_notification.xml",
