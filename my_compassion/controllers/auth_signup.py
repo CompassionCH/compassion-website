@@ -19,15 +19,17 @@ from odoo.addons.auth_signup_verify_email.controllers.main import SignupVerifyEm
 
 class RegistrationController(SignupVerifyEmail):
     def _signup_consent_required(self, token):
-        """Whether this signup must accept the legal terms.
+        """Whether this signup must accept the MyCompassion legal terms.
 
         Shared by every path that sets a password or creates an account from
         the signup and reset forms: /web/signup with or without a password,
         /web/reset_password with a token, and a token kept in the session.
-        Consent is asked at any signup without a token, and on any token
-        (invitation or reset) whose partner has not consented yet, except for
-        internal users: the terms are those of the donors' websites.
+        Only MyCompassion websites ask. There, consent is asked at any signup
+        without a token, and on any token (invitation or reset) whose partner
+        has not consented yet, except for internal users.
         """
+        if not request.website.is_my_compassion:
+            return False
         if token:
             partner = (
                 request.env["res.partner"]

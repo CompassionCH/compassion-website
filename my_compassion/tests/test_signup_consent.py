@@ -41,7 +41,7 @@ class TestSignupConsent(HttpCase):
 
     def setUp(self):
         super().setUp()
-        self._select_website(self.main_website)
+        self._select_website(self.second_portal)
         # DNS and mail delivery are outside the consent boundary under test.
         for patcher in (
             patch(
@@ -126,11 +126,32 @@ class TestSignupConsent(HttpCase):
         partner.signup_prepare(signup_type=signup_type)
         return partner, partner._generate_signup_token()
 
-    def test_checkbox_on_every_website(self):
-        for website in self.websites:
+    def test_checkbox_on_my_compassion_websites(self):
+        for website in self.my2_website | self.second_portal:
             with self.subTest(website=website.name):
                 self._select_website(website)
                 self._assert_checkbox(self.url_open("/web/signup"))
+
+    def test_other_websites_never_ask_consent(self):
+        self._select_website(self.main_website)
+        self._assert_checkbox(self.url_open("/web/signup"), required=False)
+        for password in (False, True):
+            with self.subTest(password=password):
+                login = f"other-site-{password}@example.org"
+                page = self._post(self._values(login, password=password))
+                self.assertLess(page.status_code, 400)
+                self.assertNotIn(CONSENT_ERROR, page.text)
+                user = self._user(login)
+                self.assertEqual(len(user), 1, page.text[:500])
+                self.assertFalse(user.partner_id.legal_agreement_date)
+        partner, token = self._invitation(login="other-site-invited@example.org")
+        self._assert_checkbox(
+            self.url_open("/web/signup?" + urlencode({"token": token})),
+            required=False,
+        )
+        self._post(self._values(partner.email), token=token)
+        self.assertEqual(self._user(partner.email).partner_id, partner)
+        self.assertFalse(partner.legal_agreement_date)
 
     def _check_submissions(self, password):
         login = f"consent-{'password' if password else 'email'}@example.org"
@@ -170,7 +191,7 @@ class TestSignupConsent(HttpCase):
             (False, CONSENT_ERROR, TERMS_CONSENT_ERROR),
             ("https://example.org/terms", TERMS_CONSENT_ERROR, CONSENT_ERROR),
         ):
-            self.main_website.terms_url = terms_url
+            self.second_portal.terms_url = terms_url
             for password in (False, True):
                 with self.subTest(terms_url=terms_url, password=password):
                     login = f"consent-label-{bool(terms_url)}-{password}@example.org"
