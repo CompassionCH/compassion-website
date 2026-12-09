@@ -714,7 +714,7 @@ class MyCompassionNewSponsorshipController(http.Controller):
         return {
             "firstname": text("firstname"),
             "lastname": text("lastname"),
-            "phone": text("phone"),
+            "phone": request.website._my2_international_phone(text("phone")),
             "street": text("street"),
             "zip": text("zip"),
             "city": text("city"),
