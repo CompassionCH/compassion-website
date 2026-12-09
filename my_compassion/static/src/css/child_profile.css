@@ -13,8 +13,14 @@
 .child-action-buttons {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 25px;
+  gap: 12px 25px;
+}
+
+/* Labels stay on one line: the row wraps instead (e.g. at tablet width). */
+.child-action-buttons .btn {
+  white-space: nowrap;
 }
 
 .info-item {

@@ -11,10 +11,16 @@
 
 .my2-pictures-head .title-component {
   margin-bottom: 0.25rem;
+  text-align: left;
+}
+
+/* Title and underline left-aligned at all widths, like the count line. */
+.my2-pictures-head .title-underline {
+  margin-left: 0;
 }
 
 /* Avatar and title, filter and "Download all" stay on one line from
-   tablets up; on phones the filter and button share the line below. */
+   desktops up; below that the filter and button share the line below. */
 .my2-pictures-info {
   flex: 1 1 auto;
   min-width: 0;
@@ -42,7 +48,9 @@
     width: 64px;
     height: 64px;
   }
+}
 
+@media (max-width: 991.98px) {
   .my2-pictures-tools {
     width: 100%;
   }
@@ -74,6 +82,24 @@
   transition: transform 0.25s;
 }
 
+/* Date on one line next to the download button */
+.my2-picture-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my2-picture-caption > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 575.98px) {
+  .my2-picture-caption > span:first-child {
+    font-size: 0.875rem;
+  }
+}
+
 .my2-picture-thumb:hover img {
   transform: scale(1.03);
 }
@@ -82,7 +108,8 @@
 .my2-pictures-viewer {
   position: fixed;
   inset: 0;
-  z-index: 1060;
+  /* Above the theme's mobile bottom menu (.my2-bottom-nav, $zindex-fixed + 100) */
+  z-index: 1140;
   display: flex;
   flex-direction: column;
 }
