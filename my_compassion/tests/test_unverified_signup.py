@@ -7,14 +7,17 @@ from ..controllers.my2_sponsorships import (
     OWN_SIGNUPS_SESSION_KEY,
     own_signup_session_entry,
 )
-from .common import DigitalSeamCase
+from .common import DigitalSeamCase, OptionalPlanMixin
 
 DONOR_EMAIL = "known-donor@example.org"
 
 
-class UnverifiedSignupCase(DigitalSeamCase):
+class UnverifiedSignupCase(OptionalPlanMixin, DigitalSeamCase):
     """A known donor, billed by card, and a visitor who sponsors with their
-    name, email and postcode without logging in."""
+    name, email and postcode without logging in.
+
+    OptionalPlanMixin: a country module that makes the sponsor choose a plan
+    (Nordic) would otherwise refuse the wizard of these shared tests."""
 
     def setUp(self):
         super().setUp()
