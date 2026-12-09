@@ -2292,15 +2292,6 @@ msgid "I accept the"
 msgstr "Jag godkänner"
 
 #. module: my_compassion
-#: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
-msgid ""
-"I accept the legal terms, the privacy policy &amp; conditions of this "
-"website."
-msgstr ""
-"Jag accepterar de juridiska villkoren, integritetspolicyn &amp; villkoren "
-"för den här webbplatsen."
-
-#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_gift_package_donor_form
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
@@ -5552,7 +5543,7 @@ msgstr "av"
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
 msgid "of this website."
-msgstr ""
+msgstr "för den här webbplatsen."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
@@ -5671,3 +5662,20 @@ msgstr ""
 "väntande först: de barn som har väntat längst kommer först. Blanda länder: "
 "först det barn i varje land som har väntat längst, sedan det näst längst "
 "väntande i varje land, och så vidare."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
+msgid "legal terms, the privacy policy &amp; conditions"
+msgstr "de juridiska villkoren, integritetspolicyn &amp; villkoren"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/auth_signup.py:0
+msgid "Please accept the terms and conditions and the privacy policy."
+msgstr "Godkänn allmänna villkoren och integritetspolicyn."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/auth_signup.py:0
+msgid "Please accept the legal terms and the privacy policy."
+msgstr "Godkänn de juridiska villkoren och integritetspolicyn."

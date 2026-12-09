@@ -54,10 +54,13 @@
           and the
           <a href="/legal" target="_blank" rel="noopener">privacy policy</a>
           of this website.</t>
-        <a
-          t-else=""
+        <t t-else="">I accept the
+          <a
           href="/legal"
-        >I accept the legal terms, the privacy policy &amp; conditions of this website.</a>
+          target="_blank"
+          rel="noopener"
+        >legal terms, the privacy policy &amp; conditions</a>
+          of this website.</t>
       </span>
     </template>
   </data>
