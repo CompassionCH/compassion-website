@@ -184,6 +184,8 @@ class ResUsers(models.Model):
                     {
                         "partner_id": partner.id,
                         "config_id": comm_config.id,
+                        # T3741 account links must never go by SMS
+                        "send_mode": "digital",
                         "auto_send": True,
                     }
                 )

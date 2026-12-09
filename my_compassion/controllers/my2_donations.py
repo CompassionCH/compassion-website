@@ -19,6 +19,7 @@ from werkzeug.exceptions import BadRequest, NotFound
 from odoo import fields, http
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
+from odoo.osv import expression
 from odoo.tools import email_normalize, format_amount
 from odoo.tools.translate import _
 
@@ -58,7 +59,7 @@ class MyCompassionDonationsController(CustomerPortal):
                 )
             raise NotFound()
         sponsorships = self._get_gift_eligible_sponsorships(request.env.user.partner_id)
-        donation_limits = request.env["gift.threshold.settings"].sudo().search([])
+        donation_limits = self._my2_gift_limits()
 
         context = {
             "product": product,
@@ -272,7 +273,7 @@ class MyCompassionDonationsController(CustomerPortal):
             request.session["sale_last_order_id"] = order.id
 
         # Fetch gift thresholds
-        limits = request.env["gift.threshold.settings"].sudo().search([])
+        limits = self._my2_gift_limits()
 
         # Payment form context for the embedded standard payment form. The
         # landing route confirms the order and redirects to /shop/confirmation;
@@ -449,7 +450,7 @@ class MyCompassionDonationsController(CustomerPortal):
         if not order_line:
             raise NotFound()
 
-        limits = request.env["gift.threshold.settings"].sudo().search([])
+        limits = self._my2_gift_limits()
 
         render_attrs = {
             "product": order_line.product_template_id,
@@ -535,7 +536,7 @@ class MyCompassionDonationsController(CustomerPortal):
         )
 
         sponsorships = self._get_gift_eligible_sponsorships(request.env.user.partner_id)
-        limits = request.env["gift.threshold.settings"].sudo().search([])
+        limits = self._my2_gift_limits()
 
         return request.render(
             "my_compassion.my2_add_a_gift_page",
@@ -774,6 +775,16 @@ class MyCompassionDonationsController(CustomerPortal):
             "donor_details_error": bool(kwargs.get("details_error")),
         }
 
+    @staticmethod
+    def _my2_gift_limits():
+        """The gift limits of the website: one per gift type, in the
+        currency of the website's company when it has its own."""
+        return (
+            request.env["gift.threshold.settings"]
+            .sudo()
+            ._get_rules(request.website.company_id.currency_id)
+        )
+
     def _get_gift_eligible_sponsorships(self, partner):
         """Sponsorships that can receive a gift."""
         return partner.sponsorship_ids.filtered(
@@ -841,27 +852,67 @@ class MyCompassionDonationsController(CustomerPortal):
 
         return order_line_fields
 
-    def _get_paid_invoices_filter(self, partner):
-        paid_invoices_filter = [
+    def _get_paid_invoices_domain(self, partner):
+        return [
             ("partner_id", "=", partner.id),
             ("payment_state", "=", "paid"),
             ("move_type", "=", "out_invoice"),
             ("amount_total", "!=", 0),
         ]
-        return paid_invoices_filter
+
+    def _get_bank_entries_domain(self, partner):
+        """Donations paid by bank transfer without any invoice (QR payment
+        reconciled directly to a product): posted journal entries."""
+        return [
+            ("partner_id", "=", partner.id),
+            ("move_type", "=", "entry"),
+            ("state", "=", "posted"),
+            (
+                "line_ids",
+                "any",
+                request.env["account.move"]._my2_bank_donation_domain(),
+            ),
+        ]
+
+    def _get_paid_invoices_filter(self, partner):
+        """Donations of the partner: paid invoices and bank entries."""
+        return expression.OR(
+            [
+                self._get_paid_invoices_domain(partner),
+                self._get_bank_entries_domain(partner),
+            ]
+        )
 
     def _get_paid_invoices_subset(self, partner, offset, amount):
-        paid_invoices_subset = (
-            request.env["account.move"]
-            .sudo()
-            .search(
-                self._get_paid_invoices_filter(partner),
-                offset=offset,
-                limit=amount,
-                order="last_payment desc",
+        """One page of the donations, most recent payment first.
+
+        Entries have no stored payment date to order on: the dates are read
+        in two light queries (ids and dates only), sorted, and only the
+        requested page is loaded as records."""
+        moves = request.env["account.move"].sudo()
+        dated = [
+            (row["id"], row["last_payment"])
+            for row in moves.search_read(
+                self._get_paid_invoices_domain(partner), ["last_payment"]
             )
+        ]
+        entry_lines = moves.env["account.move.line"]
+        dated += [
+            (move.id, date)
+            for move, date in entry_lines._read_group(
+                [
+                    ("move_id", "any", self._get_bank_entries_domain(partner)),
+                    *moves._my2_bank_donation_domain(),
+                ],
+                groupby=["move_id"],
+                aggregates=["date:max"],
+            )
+        ]
+        no_date = fields.Date.to_date("1970-01-01")
+        dated.sort(key=lambda item: (item[1] or no_date, item[0]), reverse=True)
+        return moves.browse(
+            [move_id for move_id, _date in dated[offset : offset + amount]]
         )
-        return paid_invoices_subset
 
     def _get_paid_invoices_amount(self, partner):
         number_of_paid_invoices = (
@@ -923,12 +974,7 @@ class MyCompassionDonationsController(CustomerPortal):
             request.env["account.move"]
             .sudo()
             .search(
-                [
-                    ("partner_id", "=", partner.id),
-                    ("payment_state", "=", "paid"),
-                    ("move_type", "=", "out_invoice"),
-                    ("amount_total", ">", 0),
-                ],
+                self._get_paid_invoices_filter(partner),
                 limit=1,
                 order="create_date asc",
             )
