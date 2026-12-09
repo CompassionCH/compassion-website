@@ -153,6 +153,42 @@ class AccountMove(models.Model):
             description = self.get_list("invoice_line_ids.product_id.name")
         return description
 
+    @api.model
+    def _my2_bank_donation_domain(self):
+        """Lines of a journal entry that are a donation received by bank
+        transfer (credited to a product, from a bank statement line)."""
+        return [
+            ("credit", ">", 0),
+            ("product_id", "!=", False),
+            ("statement_line_id", "!=", False),
+        ]
+
+    def _get_my2_payment_date(self):
+        """Date shown in the donation history."""
+        self.ensure_one()
+        if self.move_type == "entry":
+            return max(
+                self.line_ids.filtered_domain(self._my2_bank_donation_domain()).mapped(
+                    "date"
+                ),
+                default=self.date,
+            )
+        return self.last_payment
+
+    def _get_my2_group_currency(self, lines):
+        """Currency the donation was made in: the one of the bank line for an
+        entry (its move can be in another currency), else of the invoice."""
+        if self.move_type == "entry":
+            return lines[:1].currency_id or self.company_currency_id
+        return self.currency_id
+
+    def _get_my2_group_amount(self, lines):
+        """Amount of the donation in its own currency (not the company one)."""
+        currency = self._get_my2_group_currency(lines)
+        if self.move_type == "entry":
+            return currency.round(-sum(lines.mapped("amount_currency")))
+        return currency.round(sum(lines.mapped("price_total")))
+
     def _get_my2_history_groups(self):
         """Split the invoice into the donations it pays for.
 
@@ -176,9 +212,13 @@ class AccountMove(models.Model):
         fund_cat = self.env.ref(
             "sponsorship_compassion.product_category_fund", categ_obj
         )
-        lines = self.invoice_line_ids.filtered(
-            lambda line: line.display_type == "product"
-        )
+        is_entry = self.move_type == "entry"
+        if is_entry:
+            lines = self.line_ids.filtered_domain(self._my2_bank_donation_domain())
+        else:
+            lines = self.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            )
         sponsored_contracts = lines.filtered(
             lambda line: line.product_id.categ_id == sponsorship_cat
         ).contract_id
@@ -203,9 +243,8 @@ class AccountMove(models.Model):
             {
                 "kind": kind,
                 "lines": group_lines,
-                "amount": self.currency_id.round(
-                    sum(group_lines.mapped("price_total"))
-                ),
+                "currency": self._get_my2_group_currency(group_lines),
+                "amount": self._get_my2_group_amount(group_lines),
             }
             for (kind, _detail), group_lines in sorted(
                 groups.items(), key=lambda item: kind_order.index(item[0][0])

@@ -90,7 +90,7 @@ class CompassionChild(models.Model):
             if (partner_id, marker) in already_sent:
                 continue
             for user_id in user_ids_by_partner[partner_id]:
-                devices = tokens.browse(token_ids_by_user[user_id])
+                devices = tokens.browse(token_ids_by_user[user_id]).exists()
                 if devices._send_push_notification(
                     title="Upcoming Birthday!",
                     body=f"{child.preferred_name}'s birthday"

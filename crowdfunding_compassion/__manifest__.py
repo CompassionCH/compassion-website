@@ -55,6 +55,7 @@
         "views/account_invoice_line_view.xml",
         "views/crowdfunding_participant_view.xml",
         "views/crowdfunding_project_view.xml",
+        "views/utm_campaign_view.xml",
         "views/product_view.xml",
         "views/res_partner_view.xml",
         "views/settings_view.xml",

@@ -19,6 +19,7 @@ from odoo import _, fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
+from .auto_texts import CHRISTMAS_TEXTS
 from .my2_children import MyCompassionChildrenController
 from .website_utils import safe_int
 
@@ -255,6 +256,15 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             .with_context(bin_size=False)
         )
 
+        # Pre-fill the text with the Christmas text if requested in the URL
+        # and no draft was already started.
+        auto_text = ""
+        if "auto_christmas" in kwargs and child and not draft.body:
+            auto_text = CHRISTMAS_TEXTS.get(
+                child.field_office_id.primary_language_id.code_iso,
+                CHRISTMAS_TEXTS["eng"],
+            ) % (child.preferred_name, partner.firstname)
+
         return request.render(
             "my_compassion.my2_new_letter_page",
             {
@@ -262,6 +272,7 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
                 "sponsorship_ids": sponsorships,
                 "templates": templates,
                 "draft": draft,
+                "auto_text": auto_text,
             },
         )
 
