@@ -10,7 +10,7 @@ import base64
 import binascii
 import io
 import logging
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 
 from markupsafe import Markup
 from PIL import Image as PILImage
@@ -28,16 +28,8 @@ _logger = logging.getLogger(__name__)
 MIN_PROFILE_PICTURE_LONG_SIDE = 1200
 MIN_PROFILE_PICTURE_SHORT_SIDE = 800
 
-# Cap on the stored picture, to keep the filestore reasonable. It matches
-# base.image_autoresize_max_px (1920x1920 by default), which ir.attachment
-# applies to every stored image on top of this one: capping lower here would
-# waste resolution, capping higher would make the constraint validate a picture
-# larger than the one actually kept.
-# INVARIANT: MAX_DIMENSION / MAX_RATIO >= MIN_SHORT_SIDE. Resizing preserves the
-# ratio, so a capped picture has a short side of MAX_DIMENSION / ratio:
-# rejecting ratios above MAX_RATIO is what keeps a capped picture above the
-# printable minimum. It must hold for whichever of the two caps is lower.
-MAX_PROFILE_PICTURE_DIMENSION = 1920
+# Pictures more elongated than this cannot be laid out on fundraising
+# material: the person must be cropped closer.
 MAX_PROFILE_PICTURE_RATIO = 2
 
 # Set when the picture is not a user upload (duplicate of an existing record).
@@ -133,15 +125,10 @@ class EventRegistration(models.Model):
     portal_signup_url = fields.Char(compute="_compute_portal_signup_url")
     sponsorship_url = fields.Char(compute="_compute_sponsorship_url")
     event_name = fields.Char(related="event_id.name", tracking=True)
-    # Capped high, not at display size: the picture is printed on fundraising
-    # material. Web pages request a smaller version through /web/image/. The cap
-    # also makes the constraint read the very picture that ends up stored.
-    profile_picture = fields.Image(
-        readonly=False,
-        string="Profile picture",
-        max_width=MAX_PROFILE_PICTURE_DIMENSION,
-        max_height=MAX_PROFILE_PICTURE_DIMENSION,
-    )
+    # Stored as uploaded, not resized: the staff download it in full quality
+    # to print it on fundraising material (T3630). Web pages request a smaller
+    # version through /web/image/ or /event/registration/<id>/photo/.
+    profile_picture = fields.Image(readonly=False, string="Profile picture")
     profile_name = fields.Char()
     ambassador_quote = fields.Text()
     criminal_record = fields.Binary(
@@ -457,6 +444,21 @@ class EventRegistration(models.Model):
                 limit=1,
             )
 
+    def _get_profile_picture_download_url(self):
+        """Link for the staff to download the profile picture as uploaded
+        (T3630), named after the participant (Odoo adds the extension). It
+        goes through the login page: logged out, the download is Not Found."""
+        self.ensure_one()
+        if not self.with_context(bin_size=True).profile_picture:
+            return False
+        name = (self.partner_id.name or self.name or "").strip().replace("/", "-")
+        download = (
+            f"/web/content/event.registration/{self.id}/profile_picture"
+            f"?download=true&filename={quote(name)}"
+        )
+        base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
+        return f"{base_url}/web/login?redirect={quote(download, safe='')}"
+
     def _notify_get_action_link(self, link_type, **kwargs):
         # Avoids the notifications to point to website url
         base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
@@ -471,11 +473,8 @@ class EventRegistration(models.Model):
         """Reject profile pictures that cannot be printed on fundraising
         material, being either too small or too elongated.
 
-        The ratio is checked first: rejecting elongated pictures is what keeps
-        the cap from storing a short side below the printable minimum (see the
-        invariant on MAX_PROFILE_PICTURE_DIMENSION). ``bin_size`` is disabled
-        because it would otherwise yield the file size instead of the image
-        content.
+        ``bin_size`` is disabled because it would otherwise yield the file
+        size instead of the image content.
         """
         if self.env.context.get(SKIP_PROFILE_PICTURE_CHECK):
             return
@@ -539,7 +538,11 @@ class EventRegistration(models.Model):
                     and self.env.context.get(KEEP_UNCONFIRMED)
                 ):
                     vals["state"] = stage.registration_state
-        super().write(vals)
+        # The picture is kept as uploaded: no attachment auto-resize
+        # (base.image_autoresize_max_px).
+        super(EventRegistration, self.with_context(image_no_postprocess=True)).write(
+            vals
+        )
         if "stage_id" in vals:
             # Before the tasks: completing them can move the registrations on
             # right away (e.g. an account that is already activated).
@@ -596,7 +599,9 @@ class EventRegistration(models.Model):
         for vals in vals_list:
             vals.setdefault("state", "draft")
         records = super(
-            EventRegistration, self.with_context(registration_incomplete=True)
+            EventRegistration,
+            # Picture kept as uploaded, see write()
+            self.with_context(registration_incomplete=True, image_no_postprocess=True),
         ).create(vals_list)
         for registration in records:
             # Copy image fields
@@ -639,9 +644,17 @@ class EventRegistration(models.Model):
         """Inform the event responsible and the followers of the event."""
         for registration in self:
             event = registration.event_id.sudo()
+            body = Markup(_("New registration: %(name)s")) % {
+                "name": registration._get_html_link()
+            }
+            picture_url = registration.sudo()._get_profile_picture_download_url()
+            if picture_url:
+                body += Markup("<br/><a href='%s'>%s</a>") % (
+                    picture_url,
+                    _("Download the profile picture"),
+                )
             event.message_post(
-                body=Markup(_("New registration: %(name)s"))
-                % {"name": registration._get_html_link()},
+                body=body,
                 subtype_xmlid="mail.mt_comment",
                 partner_ids=event.user_id.partner_id.ids,
             )
