@@ -19,6 +19,8 @@ from odoo.addons.auth_signup_verify_email.controllers.main import SignupVerifyEm
 
 class RegistrationController(SignupVerifyEmail):
     def _signup_consent_required(self, token):
+        """Consent is asked at any signup without a token, and on any token
+        (invitation or reset) whose partner has not consented yet."""
         if token:
             partner = (
                 request.env["res.partner"]
@@ -27,7 +29,7 @@ class RegistrationController(SignupVerifyEmail):
                     token, check_validity=True, raise_exception=True
                 )
             )
-            return partner.signup_type == "signup" and not partner.legal_agreement_date
+            return not partner.legal_agreement_date
         return request.httprequest.path.rstrip("/").endswith("/web/signup")
 
     def get_auth_signup_qcontext(self):

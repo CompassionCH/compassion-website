@@ -296,30 +296,51 @@ class TestSignupConsent(HttpCase):
         self.env.invalidate_all()
         self.assertTrue(partner.legal_agreement_date)
 
-    def test_reset_never_records_consent(self):
-        for path, date in (
-            ("/web/reset_password", CONSENT_DATE),
-            ("/web/signup", False),
-        ):
+    def test_reset_keeps_recorded_consent(self):
+        for path in ("/web/reset_password", "/web/signup"):
             with self.subTest(path=path):
                 self.authenticate(None, None)
                 partner, token = self._invitation(
-                    date=date,
+                    date=CONSENT_DATE,
                     existing_user=True,
                     signup_type="reset",
-                    login=f"reset-{bool(date)}@example.org",
+                    login=f"reset-kept-{path.rsplit('/', 1)[-1]}@example.org",
                 )
                 self._assert_checkbox(
                     self.url_open(path + "?" + urlencode({"token": token})),
                     required=False,
                 )
-                values = self._values(partner.email)
-                if not date:
-                    values["privacy_policy"] = "accepted"
-                page = self._post(values, path=path, token=token)
+                page = self._post(self._values(partner.email), path=path, token=token)
                 self.assertLess(page.status_code, 400)
                 self.env.invalidate_all()
-                self.assertEqual(partner.legal_agreement_date, date)
+                self.assertEqual(partner.legal_agreement_date, CONSENT_DATE)
+
+    def test_reset_without_consent_requires_it(self):
+        # Accounts created by the passwordless form, or by staff, are activated
+        # through a reset-type token.
+        for path in ("/web/reset_password", "/web/signup"):
+            with self.subTest(path=path):
+                self.authenticate(None, None)
+                partner, token = self._invitation(
+                    existing_user=True,
+                    signup_type="reset",
+                    login=f"reset-new-{path.rsplit('/', 1)[-1]}@example.org",
+                )
+                self._assert_checkbox(
+                    self.url_open(path + "?" + urlencode({"token": token}))
+                )
+                values = self._values(partner.email)
+                page = self._post(values, path=path, token=token)
+                self.assertIn(CONSENT_ERROR, page.text)
+                self.env.invalidate_all()
+                self.assertFalse(partner.legal_agreement_date)
+                self.assertEqual(partner.signup_type, "reset")
+                page = self._post(
+                    {**values, "privacy_policy": "accepted"}, path=path, token=token
+                )
+                self.assertLess(page.status_code, 400)
+                self.env.invalidate_all()
+                self.assertTrue(partner.legal_agreement_date)
 
     def test_invalid_token_cannot_create_user(self):
         for password in (False, True):
