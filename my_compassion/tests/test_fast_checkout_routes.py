@@ -643,11 +643,29 @@ class TestFastCheckoutRoutes(OptionalPlanMixin, HttpCase, DigitalSeamCase):
         self.assertEqual(self._signups_of(email), 1)
         wizard = self.env["new.sponsorship.wizard"].browse(wizard_id)
         self.assertTrue(wizard.sponsorship_id)
-        # a used wizard has no step left, and never finishes again
-        with self.assertRaises(JsonRpcException):
-            self._step(wizard_id)
+        # a used wizard never finishes again
         with self.assertRaisesRegex(ValidationError, "already sent"):
             wizard.finish_sponsorship()
+        self.assertEqual(self._signups_of(email), 1)
+
+    def test_a_step_on_a_used_wizard_sends_its_owner_to_the_signup(self):
+        """Back from the payment page shows the finished checkout again: a
+        click there sends its owner on to the submit, which lands on the
+        page of the sponsorship already created, changing nothing."""
+        _html, csrf, wizard_id = self._start_checkout()
+        email = "route-walk-back@example.org"
+        self.assertEqual(self._answer(wizard_id, email), {"finish": True})
+        first = self._submit(csrf, wizard_id)
+        self.assertEqual(first.status_code, 303)
+        self.assertEqual(
+            self._step(wizard_id, email="changed@example.org", action="next"),
+            {"finish": True},
+        )
+        wizard = self.env["new.sponsorship.wizard"].browse(wizard_id)
+        wizard.invalidate_recordset()
+        self.assertEqual(wizard.email, email)
+        again = self._submit(csrf, wizard_id)
+        self.assertEqual(again.headers["Location"], first.headers["Location"])
         self.assertEqual(self._signups_of(email), 1)
 
     def test_submit_without_online_payment_lands_on_the_thank_you(self):
@@ -694,6 +712,8 @@ class TestFastCheckoutRoutes(OptionalPlanMixin, HttpCase, DigitalSeamCase):
             wizard.with_user(portal).write({"sponsorship_id": victim.id})
         # had it been written anyway, the submit would still open nothing
         wizard.sponsorship_id = victim
+        with self.assertRaises(JsonRpcException):
+            self._step(wizard_id)
         response = self._submit(csrf, wizard_id)
         self.assertEqual(response.status_code, 404)
         self.assertNotIn("access_token", response.headers.get("Location", ""))

@@ -372,8 +372,14 @@ class MyCompassionNewSponsorshipController(http.Controller):
         """
         wizard = self._get_owned_wizard(post.get("wizard_id"))
         if wizard.sponsorship_id:
-            # Already finished: nothing left to step through.
-            raise NotFound()
+            # Already finished, typically a page shown again by Back from the
+            # payment page: nothing left to step through. Its owner is sent
+            # through the submit, which lands on the page of the sponsorship
+            # already created, without changing the wizard or creating
+            # anything. Anyone else gets the 404, on which the page reloads.
+            if not self._owns_signup(wizard.sponsorship_id):
+                raise NotFound()
+            return {"finish": True}
 
         # Update the record
         wizard.update(post)

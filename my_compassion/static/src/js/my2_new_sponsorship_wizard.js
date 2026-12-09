@@ -163,7 +163,15 @@ export const NewSponsorshipWizard = publicWidget.Widget.extend({
         }.bind(this)
       )
       .catch(
-        function () {
+        function (error) {
+          // The server no longer lets this page step its checkout (a session
+          // that expired or logged out, or a page restored by Back after the
+          // checkout was finished elsewhere): reloading the child's checkout
+          // page starts a fresh one, or tells the child is no longer free.
+          if (error && error.code === 404) {
+            window.location.reload();
+            return;
+          }
           // Give the step back to the sponsor in case of error
           this._stepInFlight = false;
           this._setStepControlsDisabled(false);
