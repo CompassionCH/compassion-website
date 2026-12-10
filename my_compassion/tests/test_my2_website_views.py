@@ -6,8 +6,12 @@
 #    The licence is in the file __manifest__.py
 #
 ##############################################################################
+import re
 from importlib import util
 from pathlib import Path
+from unittest.mock import patch
+
+from lxml import html
 
 from odoo.tests import HttpCase, tagged
 
@@ -55,6 +59,24 @@ class TestMy2WebsiteViews(HttpCase):
             .with_context(active_test=False)
             .search([("key", "in", BOUND_KEYS), ("website_id", "=", self.website.id)])
         )
+
+    def _website_page(self, website, path):
+        response = self.url_open(path, allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        # The branded layout can emit a stylesheet before the HTML element.
+        website_ids = re.findall(
+            r'<html\b[^>]*\bdata-website-id="([^"]+)"', response.text
+        )
+        self.assertEqual(website_ids, [str(website.id)])
+        return html.fromstring(response.content)
+
+    def _assert_branded_signup(self, website):
+        page = self._website_page(website, "/web/signup")
+        self.assertTrue(page.find_class("my2-signup-form"))
+        consent = page.xpath('//input[@name="privacy_policy"]')
+        self.assertEqual(len(consent), 1)
+        self.assertEqual(consent[0].get("type"), "checkbox")
+        self.assertIn("required", consent[0].attrib)
 
     def test_bound_views_copied(self):
         copies = self._copies()
@@ -145,10 +167,10 @@ class TestMy2WebsiteViews(HttpCase):
         self.assertIn('name="privacy_policy"', page)
         self.assertIn('class="acceptance_full"', page)
 
-    def test_unthemed_website_keeps_signup_and_login(self):
+    def _create_unthemed_portal(self):
         self.website.domain = "http://themed-portal.example.com"
         self.website.flush_recordset(["domain"])
-        website = self.env["website"].create(
+        return self.env["website"].create(
             {
                 "name": "Unthemed MyCompassion",
                 "domain": self.base_url(),
@@ -156,6 +178,25 @@ class TestMy2WebsiteViews(HttpCase):
                 "auth_signup_uninvited": "b2c",
             }
         )
+
+    def test_choosing_theme_after_flagging_enables_branded_signup(self):
+        website = self._create_unthemed_portal()
+        self.assertFalse(website.theme_id)
+        theme = self.my2_website.theme_id.with_context(website_id=website.id)
+
+        # Use the installed theme templates in the test transaction.
+        with patch.object(
+            type(theme),
+            "_theme_upgrade_upstream",
+            autospec=True,
+            side_effect=lambda module: module._theme_load(website),
+        ):
+            theme.button_choose_theme()
+
+        self._assert_branded_signup(website)
+
+    def test_unthemed_website_keeps_signup_and_login(self):
+        website = self._create_unthemed_portal()
         self.assertFalse(website.theme_id)
         for path in ("/web/signup", "/web/login"):
             with self.subTest(path=path):

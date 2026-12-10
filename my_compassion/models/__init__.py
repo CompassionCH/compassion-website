@@ -38,5 +38,6 @@ from . import (
     recurring_contract_origin,
     res_partner_match,
     res_config_settings,
+    theme_utils,
     website,
 )
