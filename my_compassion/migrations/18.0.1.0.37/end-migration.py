@@ -9,6 +9,6 @@ from odoo import SUPERUSER_ID, api
 
 
 def migrate(cr, version):
-    """Copy the portal's bound views to the other MyCompassion websites."""
+    """Copy the portal's bound views once their translations are loaded."""
     env = api.Environment(cr, SUPERUSER_ID, {})
     env["website"].search([("is_my_compassion", "=", True)])._copy_my2_website_views()

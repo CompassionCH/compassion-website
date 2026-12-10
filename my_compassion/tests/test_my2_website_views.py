@@ -69,6 +69,19 @@ class TestMy2WebsiteViews(HttpCase):
         self.website._configure_my_compassion_portal()
         self.assertEqual(len(self._copies()), len(BOUND_KEYS))
 
+    def test_bound_view_copy_keeps_polish_translation(self):
+        source = self.env.ref("my_compassion.my2_signup_fields")
+        self._copies().filtered_domain([("key", "=", source.key)]).unlink()
+        self.env["res.lang"]._activate_lang("pl_PL")
+        source.update_field_translations("arch_db", {"pl_PL": {"Name": "Nazwa"}})
+
+        self.website._copy_my2_website_views()
+
+        copied = self._copies().filtered_domain([("key", "=", source.key)])
+        self.assertIn(
+            '<t t-set="label">Nazwa</t>', copied.with_context(lang="pl_PL").arch
+        )
+
     def test_migration_preserves_active_desktop_header(self):
         header = self.env.ref("website_sale.template_header_default")
         header.with_context(website_id=self.my2_website.id).write({"active": True})
@@ -81,7 +94,7 @@ class TestMy2WebsiteViews(HttpCase):
             Path(__file__).parents[1]
             / "migrations"
             / "18.0.1.0.37"
-            / "post-migration.py"
+            / "end-migration.py"
         )
         spec = util.spec_from_file_location("my_compassion_migration", migration_path)
         migration = util.module_from_spec(spec)
