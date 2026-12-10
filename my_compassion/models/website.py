@@ -343,9 +343,10 @@ class Website(models.Model):
         self._copy_my2_website_views()
 
     def _copy_my2_website_views(self):
-        """Give every MyCompassion website the views of this module bound to
-        the MyCompassion website (login, signup and its consent, password
-        reset and change, contact us, child protection charter).
+        """Copy the portal views to websites that share the source website's theme.
+
+        The login, signup, password, contact and child protection views use
+        components that the theme installs for each website.
 
         Each copy keeps the view's key, so a module update refreshes it like
         a copy-on-write view, as long as it was not edited in the website
@@ -366,7 +367,14 @@ class Website(models.Model):
             ],
             order="id",
         ).filtered(lambda v: v.xml_id == v.key)
+        theme = my2_website.theme_id
         for website in self - my2_website:
+            if not theme or website.theme_id != theme:
+                _logger.info(
+                    "Portal website %s: view copies require the MyCompassion theme",
+                    website.id,
+                )
+                continue
             copied = set(
                 view_obj.search(
                     [

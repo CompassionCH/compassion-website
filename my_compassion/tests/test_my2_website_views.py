@@ -47,6 +47,7 @@ class TestMy2WebsiteViews(HttpCase):
         cls.my2_website.domain = "http://my2.example.com"
         # Its pages call the theme's components, as on Poland's website.
         _apply_my2_theme(cls.env)
+        cls.website._configure_my_compassion_portal()
 
     def _copies(self):
         return (
@@ -143,3 +144,28 @@ class TestMy2WebsiteViews(HttpCase):
         page = self.url_open("/web/signup").text
         self.assertIn('name="privacy_policy"', page)
         self.assertIn('class="acceptance_full"', page)
+
+    def test_unthemed_website_keeps_signup_and_login(self):
+        self.website.domain = "http://themed-portal.example.com"
+        self.website.flush_recordset(["domain"])
+        website = self.env["website"].create(
+            {
+                "name": "Unthemed MyCompassion",
+                "domain": self.base_url(),
+                "is_my_compassion": True,
+                "auth_signup_uninvited": "b2c",
+            }
+        )
+        self.assertFalse(website.theme_id)
+        for path in ("/web/signup", "/web/login"):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    self.url_open(path, allow_redirects=False).status_code, 200
+                )
+
+        copies = (
+            self.env["ir.ui.view"]
+            .with_context(active_test=False)
+            .search([("key", "in", BOUND_KEYS), ("website_id", "=", website.id)])
+        )
+        self.assertFalse(copies)
