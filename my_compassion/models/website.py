@@ -202,9 +202,10 @@ class Website(models.Model):
         )
 
     def _my2_uses_compassion_theme(self):
-        """Whether the website uses theme_compassion_2025, whose components the
-        branded error pages call: they only exist on such websites. Read as
-        superuser, since the visitor may not read modules."""
+        """Whether the website uses the theme required by the branded templates.
+
+        Read as superuser because public visitors may lack access to modules.
+        """
         self.ensure_one()
         return self.sudo().theme_id.name == "theme_compassion_2025"
 
@@ -343,7 +344,7 @@ class Website(models.Model):
         self._copy_my2_website_views()
 
     def _copy_my2_website_views(self):
-        """Copy the portal views to websites that share the source website's theme.
+        """Copy the portal views to websites that use the MyCompassion theme.
 
         The login, signup, password, contact and child protection views use
         components that the theme installs for each website.
@@ -367,9 +368,8 @@ class Website(models.Model):
             ],
             order="id",
         ).filtered(lambda v: v.xml_id == v.key)
-        theme = my2_website.theme_id
         for website in self - my2_website:
-            if not theme or website.theme_id != theme:
+            if not website._my2_uses_compassion_theme():
                 _logger.info(
                     "Portal website %s: view copies require the MyCompassion theme",
                     website.id,

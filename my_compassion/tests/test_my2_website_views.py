@@ -53,11 +53,12 @@ class TestMy2WebsiteViews(HttpCase):
         _apply_my2_theme(cls.env)
         cls.website._configure_my_compassion_portal()
 
-    def _copies(self):
+    def _copies(self, website=None):
+        website = website or self.website
         return (
             self.env["ir.ui.view"]
             .with_context(active_test=False)
-            .search([("key", "in", BOUND_KEYS), ("website_id", "=", self.website.id)])
+            .search([("key", "in", BOUND_KEYS), ("website_id", "=", website.id)])
         )
 
     def _website_page(self, website, path):
@@ -195,6 +196,18 @@ class TestMy2WebsiteViews(HttpCase):
 
         self._assert_branded_signup(website)
 
+    def test_shared_unrelated_theme_does_not_get_portal_copies(self):
+        theme = self.env.ref("base.module_theme_default")
+        self.my2_website.theme_id = theme
+        website = self.env["website"].create(
+            {
+                "name": "Default-theme MyCompassion",
+                "is_my_compassion": True,
+                "theme_id": theme.id,
+            }
+        )
+        self.assertFalse(self._copies(website))
+
     def test_unthemed_website_keeps_signup_and_login(self):
         website = self._create_unthemed_portal()
         self.assertFalse(website.theme_id)
@@ -204,9 +217,4 @@ class TestMy2WebsiteViews(HttpCase):
                     self.url_open(path, allow_redirects=False).status_code, 200
                 )
 
-        copies = (
-            self.env["ir.ui.view"]
-            .with_context(active_test=False)
-            .search([("key", "in", BOUND_KEYS), ("website_id", "=", website.id)])
-        )
-        self.assertFalse(copies)
+        self.assertFalse(self._copies(website))
