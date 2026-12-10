@@ -15,8 +15,6 @@ from lxml import html
 
 from odoo.tests import HttpCase, tagged
 
-from ..hooks import _apply_my2_theme
-
 BOUND_KEYS = [
     "my_compassion.my2_login_template",
     "my_compassion.my2_login_form",
@@ -49,9 +47,17 @@ class TestMy2WebsiteViews(HttpCase):
         )
         # The first website shares the test domain otherwise.
         cls.my2_website.domain = "http://my2.example.com"
-        # Its pages call the theme's components, as on Poland's website.
-        _apply_my2_theme(cls.env)
-        cls.website._configure_my_compassion_portal()
+        # The destination parent must exist when the theme hook copies its views.
+        parent = cls.env.ref("auth_signup.fields")
+        cls.signup_fields_parent = parent.copy(
+            {"key": parent.key, "website_id": cls.website.id}
+        )
+        theme = cls.env.ref("base.module_theme_compassion_2025")
+        for website in (cls.my2_website | cls.website).filtered(
+            lambda website: website.theme_id != theme
+        ):
+            website.theme_id = theme
+            theme.with_context(apply_new_theme=True)._theme_load(website)
 
     def _copies(self, website=None):
         website = website or self.website
@@ -88,6 +94,10 @@ class TestMy2WebsiteViews(HttpCase):
             self.assertEqual(copy.arch, original.arch)
             # Not the module's record: a copy the update refreshes.
             self.assertNotEqual(copy.xml_id, copy.key)
+        signup_fields = copies.filtered_domain(
+            [("key", "=", "my_compassion.my2_signup_fields")]
+        )
+        self.assertEqual(signup_fields.inherit_id.id, self.signup_fields_parent.id)
 
     def test_copied_once(self):
         self.website._configure_my_compassion_portal()
@@ -164,9 +174,7 @@ class TestMy2WebsiteViews(HttpCase):
         self.assertFalse(copied.inherit_id)
 
     def test_signup_asks_the_consent(self):
-        page = self.url_open("/web/signup").text
-        self.assertIn('name="privacy_policy"', page)
-        self.assertIn('class="acceptance_full"', page)
+        self._assert_branded_signup(self.website)
 
     def _create_unthemed_portal(self):
         self.website.domain = "http://themed-portal.example.com"
@@ -213,8 +221,6 @@ class TestMy2WebsiteViews(HttpCase):
         self.assertFalse(website.theme_id)
         for path in ("/web/signup", "/web/login"):
             with self.subTest(path=path):
-                self.assertEqual(
-                    self.url_open(path, allow_redirects=False).status_code, 200
-                )
+                self._website_page(website, path)
 
         self.assertFalse(self._copies(website))
