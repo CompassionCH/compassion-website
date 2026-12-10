@@ -4,8 +4,13 @@ instance runs one MyCompassion website per country, each flagged with the
 
 - **Website record**: `my_compassion.my2_website` ships flagged, with a
   placeholder domain; set the real domain and languages after install.
-  Additional country websites are created normally, flagged, and get the
-  theme applied by the module hook on the next upgrade.
+  Additional country websites are created normally and flagged. Once a
+  flagged website uses `theme_compassion_2025` (flag and theme in either
+  order), it gets copies of the login, signup, password, contact and child
+  protection views bound to `my_compassion.my2_website`. Views of other
+  modules bound to that website (e.g. Switzerland's registration guide) are
+  not copied. A module update refreshes a copy unless it was edited in the
+  website builder.
 - **Company data**: the portal renders the website company's phone and email
   (donation help blocks, account-deletion help). Set them on each company.
 - **Sponsorship products**: the wizard copy renders the monthly amounts of the

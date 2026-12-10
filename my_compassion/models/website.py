@@ -281,8 +281,10 @@ class Website(models.Model):
 
     def _configure_my_compassion_portal(self):
         """Idempotently enforce the website state the portal needs, the same state a
-        hand-configured instance ends up with: no stock navbar menus and no
-        stock footer/header option views competing with the theme.
+        hand-configured instance ends up with: no stock navbar menus, no
+        stock footer/header option views competing with the theme, and the
+        portal views bound to `my_compassion.my2_website` copied to the website
+        when it uses theme_compassion_2025 (`_copy_my2_website_views`).
         """
         if not self:
             return
@@ -344,15 +346,15 @@ class Website(models.Model):
         self._copy_my2_website_views()
 
     def _copy_my2_website_views(self):
-        """Copy the portal views to websites that use the MyCompassion theme.
+        """Copy the portal views to websites that use theme_compassion_2025.
 
         The login, signup, password, contact and child protection views use
         components that the theme installs for each website.
 
         Each copy keeps the view's key, so a module update refreshes it like
         a copy-on-write view, as long as it was not edited in the website
-        builder. The views of other modules bound to that website (e.g. a
-        country's) stay its own.
+        builder. The views of other modules bound to
+        `my_compassion.my2_website` (e.g. a country's) are not copied.
         """
         my2_website = self.env.ref(
             "my_compassion.my2_website", raise_if_not_found=False
@@ -371,7 +373,7 @@ class Website(models.Model):
         for website in self - my2_website:
             if not website._my2_uses_compassion_theme():
                 _logger.info(
-                    "Portal website %s: view copies require the MyCompassion theme",
+                    "Portal website %s: view copies require theme_compassion_2025",
                     website.id,
                 )
                 continue
