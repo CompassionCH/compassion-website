@@ -9,9 +9,6 @@ from odoo import SUPERUSER_ID, api
 
 
 def migrate(cr, version):
-    """Give the MyCompassion websites created besides the first one (e.g.
-    Poland) its login, signup and consent views."""
+    """Copy the portal's bound views to the other MyCompassion websites."""
     env = api.Environment(cr, SUPERUSER_ID, {})
-    from odoo.addons.my_compassion.hooks import _configure_my2_websites
-
-    _configure_my2_websites(env)
+    env["website"].search([("is_my_compassion", "=", True)])._copy_my2_website_views()

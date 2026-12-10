@@ -6,6 +6,9 @@
 #    The licence is in the file __manifest__.py
 #
 ##############################################################################
+from importlib import util
+from pathlib import Path
+
 from odoo.tests import HttpCase, tagged
 
 from ..hooks import _apply_my2_theme
@@ -65,6 +68,27 @@ class TestMy2WebsiteViews(HttpCase):
     def test_copied_once(self):
         self.website._configure_my_compassion_portal()
         self.assertEqual(len(self._copies()), len(BOUND_KEYS))
+
+    def test_migration_preserves_active_desktop_header(self):
+        header = self.env.ref("website_sale.template_header_default")
+        header.with_context(website_id=self.my2_website.id).write({"active": True})
+        header_copy = self.env["ir.ui.view"].search(
+            [("key", "=", header.key), ("website_id", "=", self.my2_website.id)]
+        )
+        self.assertTrue(header_copy.active)
+
+        migration_path = (
+            Path(__file__).parents[1]
+            / "migrations"
+            / "18.0.1.0.37"
+            / "post-migration.py"
+        )
+        spec = util.spec_from_file_location("my_compassion_migration", migration_path)
+        migration = util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration.migrate(self.env.cr, "18.0.1.0.36")
+
+        self.assertTrue(header_copy.active)
 
     def test_signup_asks_the_consent(self):
         page = self.url_open("/web/signup").text
