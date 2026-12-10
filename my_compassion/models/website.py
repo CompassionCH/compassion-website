@@ -376,20 +376,25 @@ class Website(models.Model):
                 ).mapped("key")
             )
             for view in bound_views.filtered(lambda v, c=copied: v.key not in c):
-                # Under the website's own version of the parent, if it has one.
-                parent = view_obj.search(
-                    [
-                        ("key", "=", view.inherit_id.key),
-                        ("website_id", "in", (False, website.id)),
-                    ],
-                    order="website_id",
-                    limit=1,
-                )
+                parent = view.inherit_id
+                if parent:
+                    # Prefer the website's own version of the parent.
+                    parent = (
+                        view_obj.search(
+                            [
+                                ("key", "=", parent.key),
+                                ("website_id", "in", (False, website.id)),
+                            ],
+                            order="website_id",
+                            limit=1,
+                        )
+                        or parent
+                    )
                 view.with_context(no_cow=True).copy(
                     {
                         "key": view.key,
                         "website_id": website.id,
-                        "inherit_id": parent.id or view.inherit_id.id,
+                        "inherit_id": parent.id,
                     }
                 )
                 _logger.info("Portal website %s: copied view %s", website.id, view.key)

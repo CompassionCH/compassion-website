@@ -90,6 +90,42 @@ class TestMy2WebsiteViews(HttpCase):
 
         self.assertTrue(header_copy.active)
 
+    def test_primary_bound_view_copy_has_no_parent(self):
+        views = self.env["ir.ui.view"]
+        views.create(
+            {
+                "name": "Unrelated partner form",
+                "type": "form",
+                "model": "res.partner",
+                "arch": "<form/>",
+                "website_id": self.website.id,
+            }
+        )
+        key = "my_compassion.test_primary_bound_view"
+        source = views.create(
+            {
+                "name": "Standalone portal template",
+                "type": "qweb",
+                "key": key,
+                "arch": f'<t t-name="{key}"><div/></t>',
+                "website_id": self.my2_website.id,
+            }
+        )
+        self.env["ir.model.data"].create(
+            {
+                "module": "my_compassion",
+                "name": "test_primary_bound_view",
+                "model": source._name,
+                "res_id": source.id,
+            }
+        )
+
+        self.website.write({"is_my_compassion": True})
+
+        copied = views.search([("key", "=", key), ("website_id", "=", self.website.id)])
+        self.assertTrue(copied)
+        self.assertFalse(copied.inherit_id)
+
     def test_signup_asks_the_consent(self):
         page = self.url_open("/web/signup").text
         self.assertIn('name="privacy_policy"', page)
