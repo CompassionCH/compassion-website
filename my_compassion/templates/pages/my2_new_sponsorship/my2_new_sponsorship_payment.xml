@@ -67,4 +67,18 @@
       </div>
     </t>
   </template>
+  <!-- Odoo's /payment/status page, shown for a moment while the payment is
+       confirmed: on MyCompassion no breadcrumb and no amount/reference box.
+       "Skip" stays: the only way out if confirming takes long (T3783). -->
+  <template id="my2_payment_status" inherit_id="payment.payment_status" priority="99">
+    <xpath expr="//t[@t-call='payment.portal_breadcrumb']" position="replace">
+      <t t-if="not (website and website.is_my_compassion)">$0</t>
+    </xpath>
+    <xpath
+      expr="//div[@name='o_payment_status']/div[hasclass('text-bg-light')]"
+      position="replace"
+    >
+      <t t-if="not (website and website.is_my_compassion)">$0</t>
+    </xpath>
+  </template>
 </odoo>
