@@ -32,7 +32,7 @@
                 <t t-set="label">Home</t>
                 <t t-set="color" t-value="'dark-blue'" />
                 <t t-set="text_color" t-value="'pure-white'" />
-                <t t-set="data_custom" t-value="'dashboard'" />
+                <t t-set="href" t-value="'/my2/dashboard'" />
               </t>
             </div>
             <div>
@@ -42,7 +42,8 @@
                 <t t-set="label">Contact us</t>
                 <t t-set="color" t-value="'dark-blue'" />
                 <t t-set="text_color" t-value="'dark-blue'" />
-                <t t-set="data_custom" t-value="'contact_us'" />
+                <!-- same target as the footer's Contact link -->
+                <t t-set="href" t-value="website.footer_contact_url or '/contactus'" />
               </t>
             </div>
           </div>

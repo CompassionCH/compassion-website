@@ -102,6 +102,9 @@
             <a
               t-att-href="'/web/image/compassion.child.pictures/' + item['record_id'] +'/fullshot/'"
               class="flex items-center justify-center w-full h-full rounded-full"
+              data-bs-toggle="modal"
+              data-bs-target="#childPictureModal"
+              t-att-data-picture-id="item['record_id']"
             >
               <i class="pictogram pictogram-unsponsored-children bg-low-black" />
             </a>
@@ -109,10 +112,19 @@
           <a
             class="cd-timeline__content text-component text-decoration-none"
             t-att-href="'/web/image/compassion.child.pictures/' + item['record_id'] +'/fullshot/'"
+            data-bs-toggle="modal"
+            data-bs-target="#childPictureModal"
+            t-att-data-picture-id="item['record_id']"
           >
             <p class="modal-title text-core-blue">
               <t t-out="item['title']" />
             </p>
+            <img
+              class="cd-timeline__picture"
+              t-att-src="'/web/image/compassion.child.pictures/' + item['record_id'] + '/fullshot/600x0'"
+              t-att-alt="item['title']"
+              loading="lazy"
+            />
             <div class="flex justify-between items-center">
               <span class="cd-timeline__date text-dark-blue">
                 <t t-out="item['event_date']" t-options='{"widget": "date"}' />

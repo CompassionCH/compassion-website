@@ -13,6 +13,11 @@ from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
+try:
+    import phonenumbers
+except ImportError:
+    phonenumbers = None
+
 PORTAL_DISABLED_VIEW_KEYS = [
     "website.footer_custom",
     "website.header_search_box",
@@ -36,6 +41,18 @@ class Website(models.Model):
         "Data Change Notification Email",
         help="Recipient of partner data-change notifications from the portal."
         " Defaults to the company email when empty.",
+    )
+    my2_letter_language_ids = fields.Many2many(
+        "res.lang.compassion",
+        string="Letter Languages",
+        help="Languages a sponsor can pick when writing a letter. Leave empty"
+        " to hide the choice: the language is then detected from the text.",
+    )
+    my2_letter_reminder = fields.Html(
+        "Letter Reminder",
+        translate=True,
+        help="Shown in a popup when a sponsor opens the letter page. Leave empty"
+        " for no popup.",
     )
     sponsor_child_url = fields.Char(
         "Sponsor a Child URL",
@@ -82,6 +99,39 @@ class Website(models.Model):
         " longest come first. Mix countries: the longest-waiting child of each"
         " country first, then the second of each country, and so on.",
     )
+
+    def _my2_phone_placeholder(self):
+        """Example number in the website country's format: +46 70 123 45 67."""
+        country = self.company_id.country_id
+        if phonenumbers and country:
+            example = phonenumbers.example_number_for_type(
+                country.code, phonenumbers.PhoneNumberType.MOBILE
+            )
+            if example:
+                return phonenumbers.format_number(
+                    example, phonenumbers.PhoneNumberFormat.INTERNATIONAL
+                )
+        return f"+{country.phone_code}" if country.phone_code else ""
+
+    def _my2_international_phone(self, number):
+        """The number with the website country's calling code when typed
+        without one (T3771: sponsors type "070…" as often as "+46 70…")."""
+        number = (number or "").strip()
+        if number.startswith("00"):
+            number = f"+{number[2:]}"
+        country = self.company_id.country_id
+        if not number or number.startswith("+") or not country.phone_code:
+            return number
+        if phonenumbers:
+            try:
+                parsed = phonenumbers.parse(number, country.code)
+                if phonenumbers.is_possible_number(parsed):
+                    return phonenumbers.format_number(
+                        parsed, phonenumbers.PhoneNumberFormat.INTERNATIONAL
+                    )
+            except phonenumbers.NumberParseException:
+                pass
+        return f"+{country.phone_code} {number}"
 
     def sale_get_order(self, force_create=False):
         """Each cart stays on its website. The websites of a domain share the
