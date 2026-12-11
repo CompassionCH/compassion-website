@@ -271,6 +271,9 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
                 "selected_child": child,
                 "sponsorship_ids": sponsorships,
                 "templates": templates,
+                "crafts": request.env["correspondence.craft"].search(
+                    [("website_published", "=", True)]
+                ),
                 "draft": draft,
                 "auto_text": auto_text,
             },
@@ -387,6 +390,23 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             "partner_id": request.env.user.partner_id.id,
             "state": "draft",
         }
+        letter_values["my2_craft_id"] = (
+            request.env["correspondence.craft"]
+            .search(
+                [
+                    ("id", "=", safe_int(post.get("craft_id"), 0)),
+                    ("website_published", "=", True),
+                ]
+            )
+            .id
+        )
+        language_id = safe_int(post.get("language_id"), 0)
+        website = request.env["website"].get_current_website()
+        letter_values["my2_language_chosen"] = (
+            language_id in website.my2_letter_language_ids.ids
+        )
+        if letter_values["my2_language_chosen"]:
+            letter_values["language_id"] = language_id
         generator_id = safe_int(post.get("generator_id"), 0)
         if generator_id:
             letter_generator = (
