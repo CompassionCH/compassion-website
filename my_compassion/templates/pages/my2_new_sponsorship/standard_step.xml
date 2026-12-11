@@ -205,10 +205,7 @@
                 t-att-data-payment-code="payment_mode.payment_method_id.code"
               />
               <span class="ms-3 tiny-text">
-                <t t-if="payment_mode.payment_provider_id">Pay with&#160;<t
-                  t-out="payment_mode.name"
-                /></t>
-                <t t-else="" t-out="payment_mode.name" />
+                <t t-out="payment_mode.name" />
               </span>
             </label>
           </t>
