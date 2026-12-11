@@ -8,7 +8,7 @@
 ##############################################################################
 
 # -*- coding: utf-8 -*-
-from odoo import http
+from odoo import _, http
 from odoo.http import request
 
 from odoo.addons.auth_signup.controllers.main import AuthSignupHome
@@ -34,5 +34,30 @@ class SignupOverride(AuthSignupHome):
                 request.params.pop(field, None)
                 kw.pop(field, None)
 
-        # If the user is not logged in, execute the original Odoo logic for signup
-        return super().web_auth_signup(*args, **kw)
+        response = super().web_auth_signup(*args, **kw)
+        qcontext = getattr(response, "qcontext", None)
+        if not qcontext or kw.get("token"):
+            return response
+        # Our own texts: the OCA passwordless signup has no sv/de/it ones, and
+        # must not tell whether an email already has an account (T2145).
+        login = qcontext.get("login")
+        check_email = _("Check your email to activate your account!")
+        if (
+            qcontext.get("error")
+            and request.httprequest.method == "POST"  # OCA also signs up on GET
+            and login
+            and request.env["res.users"].sudo().search_count([("login", "=", login)])
+        ):
+            # Answer as for a new account and mail the owner a reset link
+            request.env["res.users"].sudo().reset_password(login)
+            del qcontext["error"]
+            qcontext["message"] = check_email
+            response.template = "auth_signup.reset_password"
+        elif qcontext.get("error"):
+            qcontext["error"] = _(
+                "We couldn't create an account with the details you entered. "
+                "Please contact us if you need help."
+            )
+        elif qcontext.get("message"):
+            qcontext["message"] = check_email
+        return response
