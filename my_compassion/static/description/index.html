@@ -393,8 +393,13 @@ website:</p>
 <ul class="simple">
 <li><strong>Website record</strong>: <tt class="docutils literal">my_compassion.my2_website</tt> ships flagged, with
 a placeholder domain; set the real domain and languages after install.
-Additional country websites are created normally, flagged, and get the
-theme applied by the module hook on the next upgrade.</li>
+Additional country websites are created normally and flagged. Once a
+flagged website uses <tt class="docutils literal">theme_compassion_2025</tt> (flag and theme in
+either order), it gets copies of the login, signup, password, contact
+and child protection views bound to <tt class="docutils literal">my_compassion.my2_website</tt>.
+Views of other modules bound to that website (e.g. Switzerland’s
+registration guide) are not copied. A module update refreshes a copy
+unless it was edited in the website builder.</li>
 <li><strong>Company data</strong>: the portal renders the website company’s phone and
 email (donation help blocks, account-deletion help). Set them on each
 company.</li>

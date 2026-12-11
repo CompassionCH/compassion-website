@@ -66,7 +66,8 @@ def _invalidate_website_bundles(env, website):
 
 
 def _configure_my2_websites(env):
-    """Enforce the portal website state (menus, footer/header views) on
+    """Enforce the portal website state (menus, footer/header views, and the
+    copies of the portal views bound to `my_compassion.my2_website`) on every
     MyCompassion website.
     """
     env["website"].search(

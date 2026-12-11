@@ -202,9 +202,10 @@ class Website(models.Model):
         )
 
     def _my2_uses_compassion_theme(self):
-        """Whether the website uses theme_compassion_2025, whose components the
-        branded error pages call: they only exist on such websites. Read as
-        superuser, since the visitor may not read modules."""
+        """Whether the website uses the theme required by the branded templates.
+
+        Read as superuser because public visitors may lack access to modules.
+        """
         self.ensure_one()
         return self.sudo().theme_id.name == "theme_compassion_2025"
 
@@ -280,8 +281,10 @@ class Website(models.Model):
 
     def _configure_my_compassion_portal(self):
         """Idempotently enforce the website state the portal needs, the same state a
-        hand-configured instance ends up with: no stock navbar menus and no
-        stock footer/header option views competing with the theme.
+        hand-configured instance ends up with: no stock navbar menus, no
+        stock footer/header option views competing with the theme, and the
+        portal views bound to `my_compassion.my2_website` copied to the website
+        when it uses theme_compassion_2025 (`_copy_my2_website_views`).
         """
         if not self:
             return
@@ -340,3 +343,68 @@ class Website(models.Model):
                         website.id,
                         view.key,
                     )
+        self._copy_my2_website_views()
+
+    def _copy_my2_website_views(self):
+        """Copy the portal views to websites that use theme_compassion_2025.
+
+        The login, signup, password, contact and child protection views use
+        components that the theme installs for each website.
+
+        Each copy keeps the view's key, so a module update refreshes it like
+        a copy-on-write view, as long as it was not edited in the website
+        builder. The views of other modules bound to
+        `my_compassion.my2_website` (e.g. a country's) are not copied.
+        """
+        my2_website = self.env.ref(
+            "my_compassion.my2_website", raise_if_not_found=False
+        )
+        if not my2_website:
+            return
+        view_obj = self.env["ir.ui.view"].sudo().with_context(active_test=False)
+        # The module's own views, not the website's copy-on-write ones.
+        bound_views = view_obj.search(
+            [
+                ("website_id", "=", my2_website.id),
+                ("key", "=like", "my_compassion.%"),
+            ],
+            order="id",
+        ).filtered(lambda v: v.xml_id == v.key)
+        for website in self - my2_website:
+            if not website._my2_uses_compassion_theme():
+                _logger.info(
+                    "Portal website %s: view copies require theme_compassion_2025",
+                    website.id,
+                )
+                continue
+            copied = set(
+                view_obj.search(
+                    [
+                        ("key", "in", bound_views.mapped("key")),
+                        ("website_id", "=", website.id),
+                    ]
+                ).mapped("key")
+            )
+            for view in bound_views.filtered(lambda v, c=copied: v.key not in c):
+                parent = view.inherit_id
+                if parent:
+                    # Prefer the website's own version of the parent.
+                    parent = (
+                        view_obj.search(
+                            [
+                                ("key", "=", parent.key),
+                                ("website_id", "in", (False, website.id)),
+                            ],
+                            order="website_id",
+                            limit=1,
+                        )
+                        or parent
+                    )
+                view.with_context(no_cow=True).copy(
+                    {
+                        "key": view.key,
+                        "website_id": website.id,
+                        "inherit_id": parent.id,
+                    }
+                )
+                _logger.info("Portal website %s: copied view %s", website.id, view.key)
