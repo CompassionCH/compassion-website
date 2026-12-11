@@ -255,6 +255,8 @@ class NewSponsorshipWizard(models.TransientModel):
             "city": self.city,
             "country_id": self.country.id,
             "spoken_lang_ids": [(4, lang.id) for lang in self.spoken_languages],
+            # The page language; else an ir.default (Nordic: en_US) would win
+            "lang": self.env.lang,
         }
         if self.details_deferred and not (self.firstname or self.lastname):
             # A nameless partner cannot exist: partner_firstname's _check_name
