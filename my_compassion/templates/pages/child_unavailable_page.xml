@@ -58,7 +58,7 @@
               </div>
             </div>
             <div class="mt-5">
-              <a href="/my2/sponsorships">
+              <a t-att-href="request.website.sponsor_child_url or '/my2/sponsorships'">
                 <t t-call="theme_compassion_2025.ThemedButtonComponent">
                   <t t-set="variation" t-value="'filled'" />
                   <t t-set="color" t-value="'low-blue'" />

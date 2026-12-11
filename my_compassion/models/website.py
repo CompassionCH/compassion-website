@@ -56,8 +56,9 @@ class Website(models.Model):
     )
     sponsor_child_url = fields.Char(
         "Sponsor a Child URL",
-        help="Target of the 'start a sponsorship' link shown to users without"
-        " sponsorships. Defaults to /my2/children when empty.",
+        help="Where 'See more children' sends people when the child they chose"
+        " was taken, e.g. the country's own website. Empty: MyCompassion's own"
+        " list of children.",
     )
     my2_min_donation_amount = fields.Float(
         "Minimum Donation to a Fund",
