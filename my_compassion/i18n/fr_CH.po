@@ -2304,15 +2304,6 @@ msgid "I accept the"
 msgstr "J'accepte les"
 
 #. module: my_compassion
-#: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
-msgid ""
-"I accept the legal terms, the privacy policy &amp; conditions of this "
-"website."
-msgstr ""
-"J'accepte les conditions légales, la politique de confidentialité &amp; les "
-"conditions d'utilisation de ce site."
-
-#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_gift_package_donor_form
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
@@ -5631,7 +5622,7 @@ msgstr "de"
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
 msgid "of this website."
-msgstr ""
+msgstr "de ce site."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
@@ -5752,3 +5743,20 @@ msgstr ""
 "longtemps viennent en premier. Mélanger les pays : d'abord l'enfant de "
 "chaque pays qui attend depuis le plus longtemps, puis le deuxième de chaque "
 "pays, et ainsi de suite."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/auth_signup.py:0
+msgid "Please accept the terms and conditions and the privacy policy."
+msgstr "Veuillez accepter les conditions générales et les règles de confidentialité."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/auth_signup.py:0
+msgid "Please accept the legal terms and the privacy policy."
+msgstr "Veuillez accepter les conditions légales et les règles de confidentialité."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
+msgid "legal terms, the privacy policy &amp; conditions"
+msgstr "conditions légales, les règles de confidentialité &amp; les conditions d'utilisation"

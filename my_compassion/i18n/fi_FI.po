@@ -2283,15 +2283,6 @@ msgid "I accept the"
 msgstr "Hyväksyn"
 
 #. module: my_compassion
-#: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
-msgid ""
-"I accept the legal terms, the privacy policy &amp; conditions of this "
-"website."
-msgstr ""
-"Hyväksyn tämän verkkosivuston juridiset ehdot, tietosuojakäytännön &amp; "
-"käyttöehdot."
-
-#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_gift_package_donor_form
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
@@ -5543,7 +5534,7 @@ msgstr "/"
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
 msgid "of this website."
-msgstr ""
+msgstr "tällä verkkosivustolla."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
@@ -5663,3 +5654,20 @@ msgstr ""
 "odottaneet ensin: pisimpään odottaneet lapset tulevat ensin. Sekoita maat: "
 "ensin kunkin maan pisimpään odottanut lapsi, sitten kunkin maan toinen, ja "
 "niin edelleen."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.acceptance_full
+msgid "legal terms, the privacy policy &amp; conditions"
+msgstr "juridiset ehdot, tietosuojaperiaatteet &amp; käyttöehdot"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/auth_signup.py:0
+msgid "Please accept the terms and conditions and the privacy policy."
+msgstr "Hyväksy käyttöehdot ja tietosuojaperiaatteet."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/auth_signup.py:0
+msgid "Please accept the legal terms and the privacy policy."
+msgstr "Hyväksy juridiset ehdot ja tietosuojaperiaatteet."

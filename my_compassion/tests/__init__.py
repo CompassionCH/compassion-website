@@ -19,5 +19,6 @@ from . import (
     test_reapply_translations,
     test_recurring_instrument,
     test_theme_apply,
+    test_signup_consent,
     test_wizard_prices,
 )
