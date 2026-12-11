@@ -2,6 +2,17 @@
 <!-- Part of the new-sponsorship wizard page - see my2_new_sponsorship_wizard.xml
      in this folder for the full page doc header. -->
 <odoo>
+  <!-- "Already have an account? Log in", on top of the first step of every
+       sponsorship flow. Countries override this one template to reword it. -->
+  <template id="my2_new_sponsorship_login_prompt" name="New Sponsorship Login Prompt">
+    <div class="mb-3 p-3 rounded-lg bg-light-blue tiny-text">
+      Already have an account?
+      <a
+      t-att-href="login_url_redirect"
+      class="tiny-text bold text-core-blue"
+    >Log in</a>
+    </div>
+  </template>
   <!-- NEW SPONSORSHIP WIZARD FAST CHECKOUT STEP -->
   <template
     id="my2_new_sponsorship_wizard_fast_checkout"
@@ -13,13 +24,7 @@
     >
       Write&amp;Pray is for people under 25, so here's the regular sponsorship instead.
     </div>
-    <div class="mb-3 p-3 rounded-lg bg-light-blue tiny-text">
-            Already have an account?
-            <a
-      t-att-href="login_url_redirect"
-      class="tiny-text bold text-core-blue"
-    >Log in</a>
-        </div>
+    <t t-call="my_compassion.my2_new_sponsorship_login_prompt" />
     <div class="ns-flex-columns ns-flex-columns-reverse ns-split-blue-right">
       <div class="ns-highlight-panel">
         <div class="mb-3">

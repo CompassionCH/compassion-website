@@ -18,13 +18,7 @@
     id="my2_new_sponsorship_wizard_user_details"
     name="New Sponsorship Wizard User Details Step"
   >
-    <div class="mb-3 p-3 rounded-lg bg-light-blue tiny-text">
-            Already have an account?
-            <a
-      t-att-href="login_url_redirect"
-      class="tiny-text bold text-core-blue"
-    >Log in</a>
-        </div>
+    <t t-call="my_compassion.my2_new_sponsorship_login_prompt" />
     <!-- Salutation -->
     <t t-call="theme_compassion_2025.FormFieldComponent">
       <t t-set="top_class" t-value="'my-3'" />
