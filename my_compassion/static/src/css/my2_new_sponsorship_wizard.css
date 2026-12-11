@@ -402,3 +402,8 @@
   margin-bottom: 0;
   border-bottom: none;
 }
+
+/* The form's buttons are full width; the confirm popup's keep their own size (T3773). */
+.new-sponsorship-wizard-form #confirm-new-sponsorship-modal button {
+  width: auto;
+}

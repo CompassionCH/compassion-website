@@ -229,6 +229,62 @@
     </t>
     <!-- Sponsorship plus -->
     <t t-call="my_compassion.my2_new_sponsorship_wizard_sponsorship_plus" />
+    <!-- Existing sponsors browsing more children finish in one click: confirm
+         first against accidental clicks (T3773). Opened by my2_new_sponsorship_wizard.js. -->
+    <div
+      t-if="wizard.user_id.partner_id.sudo().number_sponsorships"
+      class="modal fade"
+      id="confirm-new-sponsorship-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="confirm-new-sponsorship-modal-title"
+      aria-hidden="true"
+    >
+      <!-- Same frame as the Account deletion modal (my2_user_settings), Core Blue title bar -->
+      <div class="modal-dialog" style="max-width: 400px;" role="document">
+        <div class="modal-content border-0">
+          <div class="modal-body p-0">
+            <div class="bg-core-blue p-3 position-relative">
+              <h2 class="h4 text-center text-pure-white m-0">New sponsorship</h2>
+              <button
+                type="button"
+                class="close border-0 bg-transparent p-0 text-pure-white position-absolute"
+                style="top: 50%; right: 1rem; transform: translateY(-50%);"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              >
+                <div class="icon-x-circle" />
+              </button>
+            </div>
+            <div class="p-4 text-center">
+              <p
+                id="confirm-new-sponsorship-modal-title"
+                class="mb-4"
+                t-att-data-child-name="wizard.child_id.preferred_name"
+              />
+              <div class="d-flex justify-content-center gap-3">
+                <t t-call="theme_compassion_2025.ThemedButtonComponent">
+                  <t t-set="variant" t-value="'compact'" />
+                  <t t-set="variation" t-value="'filled'" />
+                  <t t-set="label">Yes</t>
+                  <t t-set="color" t-value="'core-blue'" />
+                  <t t-set="text_color" t-value="'pure-white'" />
+                  <t t-set="add_class" t-value="'js-confirm-new-sponsorship'" />
+                </t>
+                <t t-call="theme_compassion_2025.ThemedButtonComponent">
+                  <t t-set="variant" t-value="'compact'" />
+                  <t t-set="variation" t-value="'filled'" />
+                  <t t-set="label">No</t>
+                  <t t-set="color" t-value="'low-orange'" />
+                  <t t-set="text_color" t-value="'pure-white'" />
+                  <t t-set="add_class" t-value="'js-cancel-new-sponsorship'" />
+                </t>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </template>
   <!-- NEW SPONSORSHIP WIZARD WRITE & PRAY OPTIONS STEP -->
   <template
