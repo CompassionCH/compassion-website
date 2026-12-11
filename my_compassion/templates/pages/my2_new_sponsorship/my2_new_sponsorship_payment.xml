@@ -39,7 +39,11 @@
               t-options="{'widget': 'monetary', 'display_currency': currency}"
             /> / month
             </span>
-            <div class="body-small mt-1">
+            <!-- Only when it tells something: usually it equals the month -->
+            <div
+              t-if="currency.compare_amounts(amount, monthly_amount)"
+              class="body-small mt-1"
+            >
               First payment today:&#160;<t
               t-out="amount"
               t-options="{'widget': 'monetary', 'display_currency': currency}"
