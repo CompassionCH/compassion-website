@@ -27,5 +27,12 @@ class SignupOverride(AuthSignupHome):
         if request.session.uid and resolve_host_my2_website():
             return request.redirect(kw.get("redirect") or "/my2/dashboard/")
 
+        # Without a signup token, only the email-verified (passwordless) signup
+        # is allowed: a chosen password would skip the check of the email owner.
+        if not kw.get("token"):
+            for field in ("password", "confirm_password"):
+                request.params.pop(field, None)
+                kw.pop(field, None)
+
         # If the user is not logged in, execute the original Odoo logic for signup
         return super().web_auth_signup(*args, **kw)
