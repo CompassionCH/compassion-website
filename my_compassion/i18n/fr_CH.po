@@ -1791,6 +1791,11 @@ msgstr ""
 "                                <i class=\"icon-download01 ms-auto\"/>"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+msgid "Download photo"
+msgstr "Télécharger la photo"
+
+#. module: my_compassion
 #. odoo-javascript
 #: code:addons/my_compassion/static/src/js/my2_new_letter.js:0
 msgid "Draft saved!"
@@ -2246,7 +2251,7 @@ msgstr ""
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_page
 msgid "He writes back by name, which is why we ask next."
-msgstr ""
+msgstr "Il te répondra en t'appelant par ton prénom : c'est pour cela que nous te le demandons maintenant."
 "Il vous répondra en utilisant votre nom, c'est pourquoi nous vous le "
 "demandons maintenant."
 
@@ -3163,8 +3168,8 @@ msgstr "Aucun enfant n’a été trouvé selon les paramètres de recherche."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
-msgid "No correspondences"
-msgstr "Aucune correspondance"
+msgid "No letter received yet"
+msgstr "Pas encore de lettre reçue"
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_donations_history_content
@@ -4032,7 +4037,7 @@ msgstr ""
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_page
 msgid "She writes back by name, which is why we ask next."
-msgstr ""
+msgstr "Elle te répondra en t'appelant par ton prénom : c'est pour cela que nous te le demandons maintenant."
 "Elle vous répondra en utilisant votre nom, c'est pourquoi nous vous le "
 "demandons maintenant."
 
@@ -5180,6 +5185,11 @@ msgid "What does the extra go to?"
 msgstr "À quoi sert le montant supplémentaire ?"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid "What is my reference?"
+msgstr "C'est quoi, ma référence ?"
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 msgid "Which describes you?"
 msgstr "Qu'est-ce qui te décrit le mieux ?"
@@ -5497,6 +5507,13 @@ msgid "Your receipt goes to"
 msgstr "Votre reçu sera envoyé à"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid ""
+"Your reference number helps us identify you and your sponsorship when you\n"
+"                          contact our sponsor service. Please keep it at hand when you contact us."
+msgstr "Ton numéro de référence nous permet de t'identifier, toi et ton parrainage, quand tu contactes notre service parrains. Garde-le à portée de main quand tu nous contactes."
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_description
 msgid ""
 "You’ll receive an email with everything you need to start the Write&amp;Pray"
@@ -5752,3 +5769,52 @@ msgstr ""
 "longtemps viennent en premier. Mélanger les pays : d'abord l'enfant de "
 "chaque pays qui attend depuis le plus longtemps, puis le deuxième de chaque "
 "pays, et ainsi de suite."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "I am writing in"
+msgstr "J'écris en"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Choose a language"
+msgstr "Sélectionner une langue"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Craft or colouring sheet"
+msgstr "Bricolage ou coloriage"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Add a sheet (optional)"
+msgstr "Ajouter une feuille (facultatif)"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Choose a craft or colouring sheet"
+msgstr "Sélectionner un bricolage ou un coloriage"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "It is printed as an extra page after your letter."
+msgstr "Elle est imprimée sur une page supplémentaire après votre lettre."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "No sheet"
+msgstr "Aucune feuille"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
+msgid "Complete payment"
+msgstr "Finaliser le paiement"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.child_unavailable_page
+msgid ""
+"Someone else has just decided to sponsor this child. But don't leave just yet,\n"
+"                                    other children are waiting for life-changing support. Would you like to sponsor\n"
+"                                    one of these children?"
+msgstr "Une autre personne vient de choisir de parrainer cet enfant. Mais ne pars pas : d’autres enfants attendent encore un soutien qui changera leur vie. Souhaites-tu parrainer un des enfants suivants ?"

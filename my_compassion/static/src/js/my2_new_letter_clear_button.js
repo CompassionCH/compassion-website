@@ -57,6 +57,11 @@ publicWidget.registry.ClearLetterButtonWidget = publicWidget.Widget.extend({
 
     // Remove the selected template image
     this.$("#selected-template").remove();
+    this.$("#selected-craft").remove();
+    const craftLabel = this.$("#craft-selection-label");
+    if (craftLabel.length) {
+      craftLabel.text(this.$("#craft-label-empty").text());
+    }
 
     // Restore the select template button label to default
     const buttonLabel = this.$("#template-selection-label");

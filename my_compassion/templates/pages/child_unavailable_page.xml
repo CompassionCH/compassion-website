@@ -14,7 +14,12 @@
                 <t t-set="underline_color" t-value="'low-yellow'" />
               </t>
               <div class="mt-4">
-                <t t-if="child.gender == 'M'">
+                <t t-if="not child">
+                                    Someone else has just decided to sponsor this child. But don't leave just yet,
+                                    other children are waiting for life-changing support. Would you like to sponsor
+                                    one of these children?
+                                </t>
+                <t t-elif="child.gender == 'M'">
                   <t t-set="male_msg">
                                         Someone else has decided to sponsor {child_name} just a moment ago. He and his
                                         family will be happy! But don't leave just yet, other
