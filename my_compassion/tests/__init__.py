@@ -17,6 +17,7 @@ from . import (
     test_old_confirmation_links,
     test_public_fund_donation,
     test_reapply_translations,
+    test_signup_confirmation,
     test_recurring_instrument,
     test_theme_apply,
     test_wizard_prices,
