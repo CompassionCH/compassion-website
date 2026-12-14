@@ -27,9 +27,14 @@ class TestSignupConfirmation(TransactionCase):
         )
 
     def test_confirmation_email_uses_partner_language(self):
-        """The confirmation template resolves its language from the job's
-        partner (partner.communication.job has no lang field)."""
-        self.user.action_reset_password()
+        """A signup creates the confirmation job, and its template resolves the
+        language from the job's partner (partner.communication.job has no lang
+        field)."""
+        # As the signup controller (auth_signup_verify_email) sends it. Without
+        # create_user, a country module may send its own reset email instead.
+        self.env["res.users"].with_context(create_user=True).reset_password(
+            self.user.login
+        )
 
         job = self.env["partner.communication.job"].search(
             [
@@ -42,4 +47,6 @@ class TestSignupConfirmation(TransactionCase):
             ]
         )
         self.assertEqual(len(job), 1)
+        self.assertEqual(job.state, "pending")
+        self.assertTrue(job.body_html)
         self.assertEqual(job.email_template_id._render_lang(job.ids), {job.id: "fr_FR"})
