@@ -112,6 +112,7 @@ Page: My Compassion 2 Post-Payment Sponsor Details
           name="phone"
           class="form-control"
           t-att-value="details_prefill.get('phone')"
+          t-att-placeholder="website._my2_phone_placeholder()"
           data-validate-type="phone"
           required=""
         />

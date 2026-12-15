@@ -14,6 +14,7 @@ from . import (
     contract_group,
     correspondence,
     correspondence_template,
+    correspondence_craft,
     correspondence_s2b_generator,
     move,
     my2_new_sponsorship_wizard,

@@ -192,7 +192,9 @@ class NewSponsorshipWizard(models.TransientModel):
         update_field("firstname", "firstname")
         update_field("birthdate", "birthdate")
         update_field("email", "email")
-        update_field("phone", "phone")
+        if "phone" in post:
+            website = self.env["website"].get_current_website()
+            values["phone"] = website._my2_international_phone(post["phone"])
         update_field("street", "street")
         update_field("street_number", "street_number")
         update_field("zip", "zip")
