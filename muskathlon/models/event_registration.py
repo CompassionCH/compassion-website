@@ -53,11 +53,20 @@ class MuskathlonRegistration(models.Model):
             partner = registration.partner_id
             firstname = partner.firstname
             lastname = partner.lastname
+            # Printed letters fetch the image without a session: use the
+            # public route, else wkhtmltopdf gets Odoo's placeholder.
+            if registration.is_published:
+                image_url = (
+                    f"{base_url}/event/registration/{registration.id}/photo/500x200"
+                )
+            else:
+                image_url = (
+                    f"{base_url}/web/image/event.registration/{registration.id}"
+                    f"/profile_picture/500x200/{firstname}.jpg"
+                )
             html_vals = {
                 "img_alt": registration.display_name,
-                "image_url": f"{base_url}/web/image"
-                f"/event.registration/{registration.id}"
-                f"/profile_picture/500x200/{firstname}.jpg",
+                "image_url": image_url,
                 "text": registration.ambassador_quote.strip() or "",
                 "attribution": _("Quote from %s %s") % (firstname, lastname)
                 if registration.ambassador_quote.strip()
