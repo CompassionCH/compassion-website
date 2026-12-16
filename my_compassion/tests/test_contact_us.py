@@ -23,11 +23,12 @@ class TestContactUs(HttpCase):
         cls.website = cls.env.ref("my_compassion.my2_website")
         cls.website.domain = cls.base_url()
 
-        cls.env["res.partner.title"].create(
-            {"name": "Doctor", "shortcut": "Dr", "is_shown_on_public_forms": True}
+        titles = cls.env["res.partner.title"]
+        titles.search([("is_shown_on_public_forms", "=", True)]).write(
+            {"is_shown_on_public_forms": False}
         )
-        cls.title = cls.env["res.partner.title"].search(
-            [("is_shown_on_public_forms", "=", True)], order="shortcut asc", limit=1
+        cls.title = titles.create(
+            {"name": "Doctor", "shortcut": "Dr", "is_shown_on_public_forms": True}
         )
 
         cls.token = uuid4().hex[:12]

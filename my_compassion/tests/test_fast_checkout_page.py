@@ -22,12 +22,10 @@ WAP_STEP = "my_compassion.new_sponsorship_wizard_step_wap_options"
 
 @tagged("post_install", "-at_install")
 class TestFastCheckoutOnePage(OptionalPlanMixin, DigitalSeamCase):
-    """The one page of the public checkout: e-mail, consent and one button per
-    payment mode, which is also what submits it.
+    """Both public checkouts collect email and consent on a single page.
 
-    What used to be two steps (identify yourself, then pick a payment method
-    from a dropdown) is a single step, so most of what is checked here is that
-    nothing else counted on there being a second one.
+    Standard sponsors select a payment mode. Write&Pray sponsors give their
+    birthdate and choose whether to contribute, without making a payment.
     """
 
     def setUp(self):
