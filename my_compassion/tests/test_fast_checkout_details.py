@@ -92,16 +92,19 @@ class TestFastCheckoutDetails(HttpCase, DigitalSeamCase):
 
     def test_form_offered_only_while_details_are_pending(self):
         token = self.signup._my2_issue_details_token()
-        html, _csrf = self._open_form(token=token)
+        html, csrf = self._open_form(token=token)
+        self.assertIn("Thank you for sponsoring", html)
         self.assertIn("/my2/new-sponsorship/complete-details", html)
         self.assertIn("Your contact information", html)
         # the escape hatch is on the same form
         self.assertIn("/my2/new-sponsorship/details-later", html)
-        # once the name is real the page falls back to its normal content
-        self.signup.partner_id._my2_replace_placeholder_name("Real", "Sponsor")
-        page = self.url_open(self._thank_you_url(token=token))
+        response = self._post_details(csrf, token=token)
+        self.assertEqual(response.status_code, 303)
+        page = self.url_open(response.headers["Location"])
+        self.assertEqual(page.status_code, 200)
         self.assertNotIn("/my2/new-sponsorship/complete-details", page.text)
-        self.assertIn("Thank you for sponsoring", page.text)
+        self.assertIn("All set,", page.text)
+        self.assertIn("Jeanne", page.text)
 
     def test_form_prefills_the_cardholder_name(self):
         invoice = self.signup._ensure_first_invoice()

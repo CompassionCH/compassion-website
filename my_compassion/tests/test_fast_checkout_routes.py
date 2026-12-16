@@ -2,6 +2,9 @@ import re
 import unittest
 from unittest.mock import patch
 
+from dateutil.relativedelta import relativedelta
+
+from odoo import fields
 from odoo.tests import tagged
 from odoo.tests.common import (
     TEST_CURSOR_COOKIE_NAME,
@@ -193,29 +196,39 @@ class TestFastCheckoutRoutes(OptionalPlanMixin, HttpCase, DigitalSeamCase):
         self.assertTrue(wizard.user_id._is_public())
 
     def test_wizard_page_refuses_an_unavailable_child(self):
-        sponsored = self.env["compassion.child"].search(
-            [("state", "not in", self.env["compassion.child"]._available_states())],
-            limit=1,
+        self.child.write({"state": "P", "is_published": False})
+        response = self.url_open(
+            f"/my2/new-sponsorship/{self.child.id}", allow_redirects=False
         )
-        self.assertTrue(sponsored, "the database needs an unavailable child")
-        page = self.url_open(f"/my2/new-sponsorship/{sponsored.id}")
-        self.assertEqual(page.status_code, 404)
+        self.assertEqual(response.status_code, 303)
+        location = response.headers["Location"]
+        self.assertTrue(
+            location.endswith(
+                "/my2/new-sponsorship/unavailable?sponsorship_type=standard"
+            )
+        )
+        page = self.url_open(location)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Someone else has just decided to sponsor this child", page.text)
+        self.assertIsNone(WIZARD_ID_RE.search(page.text))
 
     # === /my2/new-sponsorship/step ===
 
-    def test_step_route_returns_the_next_page_then_finishes(self):
-        _html, _csrf, wizard_id = self._start_checkout("write_and_pray")
-        # Write&Pray keeps a second step, so the first one comes back as html
+    def test_step_route_finishes_both_public_flows_in_one_step(self):
+        self.web_company.country_id = self.env.ref("base.ch")
+        html, _csrf, wizard_id = self._start_checkout("write_and_pray")
+        self.assertIn('name="birthdate"', html)
+        self.assertIn('name="contribute"', html)
         result = self._step(
             wizard_id,
             email="route-walk-wap@example.org",
+            birthdate=(fields.Date.today() - relativedelta(years=20)).isoformat(),
+            contribute="false",
             privacy_consent="true",
             sponsorship_type="write_and_pray",
             action="next",
         )
-        self.assertIn("html", result)
-        self.assertNotIn("finish", result)
-        # the standard flow is the one page, so its own step call finishes
+        self.assertEqual(result, {"finish": True})
         _html, _csrf, standard_id = self._start_checkout()
         self.assertEqual(
             self._step(

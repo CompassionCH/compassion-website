@@ -4,6 +4,10 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.tests import tagged
 
+from ..models.my2_new_sponsorship_wizard import (
+    FAST_CHECKOUT_STEP,
+    WAP_FAST_CHECKOUT_STEP,
+)
 from .common import DigitalSeamCase
 
 
@@ -77,11 +81,14 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
 
     def test_public_flows_run_the_fast_checkout_step(self):
         wizard_model = self.env["new.sponsorship.wizard"]
-        fast_step = "my_compassion.new_sponsorship_wizard_step_fast_checkout"
-        for sponsorship_type in ("standard", "write_and_pray"):
+        steps = {
+            "standard": FAST_CHECKOUT_STEP,
+            "write_and_pray": WAP_FAST_CHECKOUT_STEP,
+        }
+        for sponsorship_type, fast_step in steps.items():
             with self.subTest(sponsorship_type=sponsorship_type):
                 public = wizard_model._get_step_xmlids(sponsorship_type, True)
-                self.assertEqual(public[0], fast_step)
+                self.assertEqual(public, [fast_step])
                 self.assertNotIn(
                     "my_compassion.new_sponsorship_wizard_step_user_details",
                     public,
@@ -92,7 +99,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
                 )
                 # a logged-in sponsor is already identified: untouched
                 logged_in = wizard_model._get_step_xmlids(sponsorship_type, False)
-                self.assertNotIn(fast_step, logged_in)
+                self.assertTrue(set(steps.values()).isdisjoint(logged_in))
                 self.assertEqual(
                     logged_in,
                     wizard_model.STEPS_CONFIGS[sponsorship_type]["logged_in"],
