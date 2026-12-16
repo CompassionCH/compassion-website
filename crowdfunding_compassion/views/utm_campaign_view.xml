@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="utm_campaign_view_kanban_together" model="ir.ui.view">
+    <field name="name">utm.campaign.kanban.together</field>
+    <field name="model">utm.campaign</field>
+    <field name="inherit_id" ref="utm.utm_campaign_view_kanban" />
+    <field name="arch" type="xml">
+      <field name="active" position="after">
+        <field name="is_together_campaign" />
+      </field>
+      <field name="title" position="after">
+        <span
+          t-if="record.is_together_campaign.raw_value"
+          class="badge text-bg-warning align-self-start"
+        >Together project</span>
+      </field>
+    </field>
+  </record>
+</odoo>

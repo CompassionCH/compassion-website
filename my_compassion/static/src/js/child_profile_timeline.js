@@ -148,6 +148,15 @@ whenReady(() => {
     }
   }
 
+  timelineEl
+    .querySelector("#childPictureModal")
+    ?.addEventListener("show.bs.modal", (ev) => {
+      const url = `/web/image/compassion.child.pictures/${ev.relatedTarget.dataset.pictureId}/fullshot`;
+      ev.target.querySelector(".child-picture-modal__img").src = url;
+      ev.target.querySelector("#childPictureDownload").href =
+        `${url}?download=true&filename_field=fname`;
+    });
+
   // Initial check (in case first blocks are already visible)
   timelineInstance.showBlocks();
   checkIfMoreDataNeeded();

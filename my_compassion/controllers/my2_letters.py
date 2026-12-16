@@ -19,6 +19,7 @@ from odoo import _, fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
+from .auto_texts import CHRISTMAS_TEXTS
 from .my2_children import MyCompassionChildrenController
 from .website_utils import safe_int
 
@@ -255,13 +256,26 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             .with_context(bin_size=False)
         )
 
+        # Pre-fill the text with the Christmas text if requested in the URL
+        # and no draft was already started.
+        auto_text = ""
+        if "auto_christmas" in kwargs and child and not draft.body:
+            auto_text = CHRISTMAS_TEXTS.get(
+                child.field_office_id.primary_language_id.code_iso,
+                CHRISTMAS_TEXTS["eng"],
+            ) % (child.preferred_name, partner.firstname)
+
         return request.render(
             "my_compassion.my2_new_letter_page",
             {
                 "selected_child": child,
                 "sponsorship_ids": sponsorships,
                 "templates": templates,
+                "crafts": request.env["correspondence.craft"].search(
+                    [("website_published", "=", True)]
+                ),
                 "draft": draft,
+                "auto_text": auto_text,
             },
         )
 
@@ -376,6 +390,23 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             "partner_id": request.env.user.partner_id.id,
             "state": "draft",
         }
+        letter_values["my2_craft_id"] = (
+            request.env["correspondence.craft"]
+            .search(
+                [
+                    ("id", "=", safe_int(post.get("craft_id"), 0)),
+                    ("website_published", "=", True),
+                ]
+            )
+            .id
+        )
+        language_id = safe_int(post.get("language_id"), 0)
+        website = request.env["website"].get_current_website()
+        letter_values["my2_language_chosen"] = (
+            language_id in website.my2_letter_language_ids.ids
+        )
+        if letter_values["my2_language_chosen"]:
+            letter_values["language_id"] = language_id
         generator_id = safe_int(post.get("generator_id"), 0)
         if generator_id:
             letter_generator = (

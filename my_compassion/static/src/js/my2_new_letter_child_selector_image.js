@@ -19,6 +19,11 @@ whenReady(() => {
   // TODO: re-seed the form in place (rpc) on change instead of reloading the
   // whole new-letter page for each child.
   dropdown.addEventListener("change", (event) => {
-    window.location.href = `/my2/children/letters/new?child_id=${event.target.value}`;
+    const params = new URLSearchParams({child_id: event.target.value});
+    // Keep the Christmas text pre-fill when switching child
+    if (new URLSearchParams(window.location.search).has("auto_christmas")) {
+      params.set("auto_christmas", "");
+    }
+    window.location.href = `/my2/children/letters/new?${params}`;
   });
 });

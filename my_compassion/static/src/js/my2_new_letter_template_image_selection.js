@@ -52,4 +52,40 @@ whenReady(function () {
       targetDiv.appendChild(img);
     });
   });
+
+  // Craft or colouring sheet picker (optional, at most one)
+  const craftTrigger = document.getElementById("craft-selection");
+  if (craftTrigger) {
+    craftTrigger.addEventListener("click", function (event) {
+      event.preventDefault();
+      Modal.getOrCreateInstance(document.getElementById("craftSelectionModal")).show();
+    });
+  }
+  const craftLabel = document.getElementById("craft-selection-label");
+  const craftTarget = document.getElementById("craft-reactive-img");
+  const craftLabelEmpty = document.getElementById("craft-label-empty");
+  const defaultCraftLabel = craftLabelEmpty ? craftLabelEmpty.textContent : "";
+  document.querySelectorAll(".craft-image").forEach((image) => {
+    image.addEventListener("click", function () {
+      craftLabel.textContent = image.dataset.craftName;
+      craftTarget.innerHTML = "";
+      const img = document.createElement("img");
+      img.className = "img-fluid border shadow-sm";
+      img.src = image.getAttribute("src");
+      img.id = "selected-craft";
+      img.dataset.craftId = image.dataset.craftId;
+      craftTarget.appendChild(img);
+    });
+  });
+  document.querySelectorAll(".craft-none").forEach((button) => {
+    button.addEventListener("click", function () {
+      craftTarget.innerHTML = "";
+      craftLabel.textContent = defaultCraftLabel;
+    });
+  });
+
+  const reminder = document.getElementById("letterReminderModal");
+  if (reminder) {
+    Modal.getOrCreateInstance(reminder).show();
+  }
 });
