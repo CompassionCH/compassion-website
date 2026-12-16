@@ -78,7 +78,6 @@ class MyEventsController(CustomerPortal):
             [
                 ("user_id", "=", partner.id),
                 ("event_id", "=", event.id),
-                ("move_id.invoice_category", "=", "fund"),
             ]
             + move_line_obj._received_donation_domain()
         )
@@ -87,7 +86,7 @@ class MyEventsController(CustomerPortal):
                 {
                     "date_str": format_date(request.env, move_line.date),
                     "date": move_line.date,
-                    "amount": str(move_line.get_donation_amount()),
+                    "amount": str(-move_line.amount_currency),
                     "currency": move_line.currency_id.symbol,
                     "donor firstname": move_line.partner_id.preferred_name or "",
                     "donor lastname": move_line.partner_id.lastname
