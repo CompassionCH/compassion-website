@@ -78,8 +78,12 @@ class TestChildTimeline(TransactionCase):
 
     def _timeline(self, limit=20):
         with MockRequest(self.env):
+            start = self.controller._get_sponsorship_start(
+                self.child.id, self.partner.ids
+            )
+            picture = self.controller._get_beginning_picture_id(self.child.id, start)
             return self.controller._get_timeline_data(
-                self.child.id, self.partner.ids, 0, limit
+                self.child.id, self.partner.ids, 0, limit, start, picture
             )
 
     def _count(self):
@@ -99,7 +103,9 @@ class TestChildTimeline(TransactionCase):
         self.assertEqual(len(letters), 1, "the child's published letter must be listed")
 
     def test_count_matches_the_listed_records(self):
-        self.assertEqual(self._count(), len(self._timeline()))
+        records = self._timeline()
+        self.assertEqual(self._count(), len(records))
+        self.assertEqual(self._timeline(limit=1)[0]["total_count"], len(records))
 
     def test_batch_template_renders(self):
         records = self._timeline()
