@@ -186,6 +186,8 @@ class MyAccountController(CustomerPortal):
             params["child_id"] = child_id
         if template_id:
             params["template_id"] = template_id
+        if "auto_christmas" in kwargs:
+            params["auto_christmas"] = kwargs["auto_christmas"]
 
         if params:
             target += f"?{urlencode(params)}"
@@ -272,6 +274,24 @@ class MyAccountController(CustomerPortal):
             new_url = f"{new_url}?{query_string}"
 
         return request.redirect(new_url, code=301)
+
+    @route(
+        [
+            "/child/<string:child_identifier>/sponsor/confirmation",
+            "/child/<string:child_identifier>/confirmation",
+        ],
+        type="http",
+        auth="user",
+        website=True,
+        sitemap=False,
+    )
+    def redirect_old_sponsorship_confirmation(self, child_identifier, **kw):
+        """
+        Confirmation page of MyCompassion 1.0, still linked from e-mails
+        sent before MyCompassion 2.0. The sponsor logs in and lands on
+        their children.
+        """
+        return request.redirect("/my2/children")
 
     @route(
         [

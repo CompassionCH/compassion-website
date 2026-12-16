@@ -18,6 +18,10 @@ class CorrespondenceS2BGenerator(models.Model):
     )
     child_id = fields.Many2one("compassion.child", index=True)
     partner_id = fields.Many2one("res.partner", index=True)
+    my2_language_chosen = fields.Boolean(
+        help="The sponsor picked the letter language on MyCompassion."
+    )
+    my2_craft_id = fields.Many2one("correspondence.craft", "Craft")
 
     @api.constrains("generation_mode", "child_id")
     def _check_single_mode_pair(self):

@@ -187,9 +187,20 @@
                     <i class="fa fa-linkedin text-pure-white" />
                   </a>
                 </div>
+                <div class="mb-2 mb-md-0" t-if="website.footer_main_site_url">
+                  <span class="d-none d-md-inline ms-3">|</span>
+                  <a
+                    class="text-pure-white ms-0 ms-md-3"
+                    t-att-href="website.footer_main_site_url"
+                    t-out="website.footer_main_site_url.split('//')[-1].split('/')[0].replace('www.', '')"
+                  />
+                </div>
                 <div class="mb-2 mb-md-0">
                   <span class="d-none d-md-inline ms-3">|</span>
-                  <a class="text-pure-white ms-0 ms-md-3" href="/contactus">Contact</a>
+                  <a
+                    class="text-pure-white ms-0 ms-md-3"
+                    t-att-href="website.footer_contact_url or '/contactus'"
+                  >Contact</a>
                 </div>
               </div>
             </div>
