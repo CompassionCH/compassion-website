@@ -640,8 +640,13 @@ class EventRegistration(models.Model):
         """The public registration form registers the logged-in user, or a
         visitor matched or created from what they typed. A partner_id or a
         match_update sent by the browser would attach the registration to
-        someone else's partner and overwrite their data (T3572)."""
+        someone else's partner and overwrite their data (T3572).
+
+        The passport is the partner's: a visitor typing the email of someone
+        else would replace that person's passport. The form never sends it
+        (databases installed before still have it in the whitelist)."""
         values.pop("match_update", None)
+        values.pop("passport", None)
         user = request.env.user
         if user._is_public():
             values.pop("partner_id", None)
@@ -658,8 +663,9 @@ class EventRegistration(models.Model):
             EventRegistration, self.with_context(registration_incomplete=True)
         ).create(vals_list)
         for registration in records:
-            # Copy image fields
-            if registration.profile_picture:
+            # Copy image fields, without replacing the photo of a contact
+            # that the website form matched from what a visitor typed.
+            if registration.profile_picture and registration._may_set_photo():
                 registration.partner_id.image_1920 = registration.profile_picture
             if not registration.profile_name:
                 registration.profile_name = registration.partner_id.preferred_name
@@ -693,6 +699,21 @@ class EventRegistration(models.Model):
         records._update_mail_schedulers()
         records._notify_new_registration()
         return records
+
+    def _may_set_photo(self):
+        """The registration picture may become the contact's photo when the
+        contact has none, when the participant registers themselves, or when
+        staff register them. Not for a visitor matched to an existing contact
+        from the email they typed (T3572)."""
+        self.ensure_one()
+        # The website form creates the registration as superuser: the one who
+        # asks is the website visitor.
+        user = request.env.user if request else self.env.user
+        return (
+            not self.partner_id.image_1920
+            or self.partner_id == user.partner_id
+            or not user.share
+        )
 
     def _notify_new_registration(self):
         """Inform the event responsible and the followers of the event."""
