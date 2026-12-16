@@ -83,6 +83,9 @@ class TestEventDonation(AccountTestInvoicingCommon):
                 ).id,
             }
         )
+        cls.fee_product = cls.env["product.product"].create(
+            {"name": "Donation test registration fee", "type": "service"}
+        )
         cls.income_account = cls.company_data["default_account_revenue"]
         cls.bank_journal = cls.company_data["default_journal_bank"]
         cls.foreign_currency = cls.setup_other_currency("EUR")
@@ -96,7 +99,7 @@ class TestEventDonation(AccountTestInvoicingCommon):
             vals["product_id"] = self.product.id
         return vals
 
-    def _invoice(self, amount, paid):
+    def _invoice(self, amount, paid, product=None):
         invoice = self.env["account.move"].create(
             {
                 "move_type": "out_invoice",
@@ -107,6 +110,7 @@ class TestEventDonation(AccountTestInvoicingCommon):
                             "price_unit": amount,
                             "tax_ids": [Command.clear()],
                             **self._donation_vals(),
+                            **({"product_id": product.id} if product else {}),
                         }
                     )
                 ],
@@ -187,6 +191,8 @@ class TestEventDonation(AccountTestInvoicingCommon):
     def _create_donations(self):
         paid = self._invoice(30, paid=True)
         self._invoice(20, paid=False)
+        # The paid registration fee of the participant is not a donation
+        self._invoice(100, paid=True, product=self.fee_product)
         bank_donation = self._bank_donation(50)
         bank_refund = self._bank_donation(-10)
         # Booked without a product: the entry is not a "fund" one
@@ -213,7 +219,8 @@ class TestEventDonation(AccountTestInvoicingCommon):
     def test_amount_raised(self):
         """Paid invoices and bank lines count, in the company currency, with
         or without product; a bank refund reduces the total and a credit note
-        cancels its invoice; unpaid invoices and other entries do not count."""
+        cancels its invoice; unpaid invoices, registration fees and other
+        entries do not count."""
         self._create_donations()
         self.registration.invalidate_recordset(["amount_raised"])
         self.assertEqual(self.registration.amount_raised, 30 + 50 - 10 + 20 + 25)

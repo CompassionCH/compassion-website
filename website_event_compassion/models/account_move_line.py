@@ -25,12 +25,19 @@ class AccountMoveLine(models.Model):
           income account (reconciled without invoice), whose entry has no
           payment state. The bank journals reconcile in the "edit" mode, which
           books these lines on the move of the statement line.
-        Sponsorships and gifts carry their contract and are left out. The
+        Only fund donations count: sponsorships and gifts carry their
+        contract, and the lines of other products (e.g. the registration fee
+        of the participant, which carries them as ambassador) are left out. A
+        bank line booked without a product counts. The
         donated amount of a line is -balance (company currency) or
         -amount_currency (line currency): a credit note or a bank refund
         reduces the total."""
+        fund_category = self.env.ref("sponsorship_compassion.product_category_fund")
         return [
             ("contract_id", "=", False),
+            "|",
+            ("product_id", "=", False),
+            ("product_id.categ_id", "child_of", fund_category.id),
             "|",
             "&",
             "&",
