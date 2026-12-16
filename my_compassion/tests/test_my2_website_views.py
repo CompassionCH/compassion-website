@@ -111,6 +111,15 @@ class TestMy2WebsiteViews(HttpCase):
         self.website._configure_my_compassion_portal()
         self.assertEqual(len(self._copies()), len(BOUND_KEYS))
 
+    def test_archived_copy_stays_archived(self):
+        copy = self._copies().filtered(
+            lambda v: v.key == "my_compassion.my2_contactus_page"
+        )
+        copy.active = False
+        self.website._copy_my2_website_views()
+        self.assertFalse(copy.active)
+        self.assertEqual(len(self._copies()), len(BOUND_KEYS))
+
     def test_bound_view_copy_keeps_polish_translation(self):
         source = self.env.ref("my_compassion.my2_signup_fields")
         self._copies().filtered_domain([("key", "=", source.key)]).unlink()
