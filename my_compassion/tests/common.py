@@ -5,6 +5,16 @@ from odoo import Command, fields
 from odoo.tests import TransactionCase
 
 
+def make_test_project(env, code):
+    with patch("requests.get") as get:
+        get.return_value.json.return_value = {"status": "ZERO_RESULTS", "results": []}
+        project = env["compassion.project"].create(
+            {"fcp_id": code, "last_update_date": fields.Date.today()}
+        )
+        project.flush_recordset()
+        return project
+
+
 class OptionalPlanMixin:
     """For tests of the base checkout, whose Sponsorship Plus is an optional
     checkbox: a country module that makes the sponsor choose a plan
@@ -47,10 +57,29 @@ class DigitalSeamCase(TransactionCase):
             }
         )
 
+    @classmethod
+    def _ensure_checkout_journals(cls, company):
+        """Provide both journals in the checkout company and return its bank."""
+        journals = cls.env["account.journal"].with_company(company)
+
+        def ensure_journal(kind):
+            journal = journals.search(
+                [("company_id", "=", company.id), ("type", "=", kind)], limit=1
+            )
+            return journal or journals.create(
+                {
+                    "name": f"Checkout {kind}",
+                    "code": f"T{kind.upper()}",
+                    "type": kind,
+                    "company_id": company.id,
+                }
+            )
+
+        ensure_journal("sale")
+        return ensure_journal("bank")
+
     def _make_child(self):
-        project = self.env["compassion.project"].create(
-            {"fcp_id": "checkout_fcp", "last_update_date": fields.Date.today()}
-        )
+        project = make_test_project(self.env, "checkout_fcp")
         return self.env["compassion.child"].create(
             {
                 "name": "Checkout Child",
@@ -69,15 +98,7 @@ class DigitalSeamCase(TransactionCase):
         """
         if company is None:
             company = self.env.company
-        self.assertTrue(
-            self.env["account.journal"].search_count(
-                [("type", "=", "sale"), ("company_id", "=", company.id)]
-            ),
-            "the test company needs sale accounting",
-        )
-        bank_journal = self.env["account.journal"].search(
-            [("type", "=", "bank"), ("company_id", "=", company.id)], limit=1
-        )
+        bank_journal = self._ensure_checkout_journals(company)
         # the payment chain needs an account.payment.method matching the
         # provider code to build the journal's payment method line
         if not self.env["account.payment.method"].search(

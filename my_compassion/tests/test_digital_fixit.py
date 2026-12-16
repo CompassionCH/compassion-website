@@ -321,6 +321,7 @@ class TestDigitalFixit(DigitalSeamCase):
 
     def test_portal_invitation_trigger_bank_waiting(self):
         company = self.env.company
+        self._ensure_checkout_journals(company)
         bank_mode = self.env["account.payment.mode"].create(
             {
                 "name": "Fixit Bank Mode",
