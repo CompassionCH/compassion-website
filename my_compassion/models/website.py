@@ -415,58 +415,55 @@ class Website(models.Model):
         ).filtered(lambda v: v.xml_id == v.key)
 
     @api.model
-    def _translate_my2_view_copies(self, langs, overwrite=False, corrected=()):
+    def _translate_my2_view_copies(self, langs, overwrite=False, terms=None):
         """Give the copies of the portal views the translations of the original.
 
         Odoo does it for the website copies of the views shared by every
         website, not for those of a view bound to one. As there, a term already
-        translated on the copy is kept, unless overwrite is set or the term is
-        one of the corrected ones.
+        translated on the copy is kept unless overwrite is set.
 
         :param langs: codes of the languages to translate
-        :param corrected: (view key, language code, English term) tuples
+        :param terms: only these terms, as (view key, language code, English
+            term) tuples; every term by default
         """
         field = self.env["ir.ui.view"]._fields["arch_db"]
 
-        def translations(view, lang):
-            values = field._get_stored_translations(view) or {}
-            english = values.get("en_US")
-            if not english:
-                return {}
-            terms = field.get_translation_dictionary(
-                english, {lang: values.get(lang, english)}
-            )
-            return {term: by_lang[lang] for term, by_lang in terms.items()}
+        def translations(values, lang):
+            """{English term: term in lang}, pending changes included."""
+            english = values.get("_en_US", values["en_US"])
+            value = values.get(f"_{lang}", values.get(lang, english))
+            dictionary = field.get_translation_dictionary(english, {lang: value})
+            return {term: by_lang[lang] for term, by_lang in dictionary.items()}
 
         for view in self._my2_bound_views():
+            original = field._get_stored_translations(view) or {}
+            view_langs = (set(langs) & original.keys()) - {"en_US"}
             copies = view.search(
                 [
                     ("key", "=", view.key),
-                    ("website_id", "not in", (False, view.website_id.id)),
+                    ("website_id", "!=", view.website_id.id),
+                    ("website_id.is_my_compassion", "=", True),
                 ]
             )
-            for lang in set(langs) - {"en_US"}:
-                original = {
-                    term: value
-                    for term, value in translations(view, lang).items()
-                    if value != term
-                }
-                for copy in copies if original else ():
-                    terms = {
-                        term: original[term]
-                        for term, value in translations(copy, lang).items()
-                        if term in original
-                        and value != original[term]
-                        and (
-                            overwrite
-                            or value == term
-                            or (view.key, lang, term) in corrected
-                        )
+            for copy in copies if view_langs else ():
+                stored = field._get_stored_translations(copy)
+                if not stored:
+                    continue
+                updates = {}
+                for lang in view_langs:
+                    source = translations(original, lang)
+                    updates[lang] = {
+                        term: source[term]
+                        for term, value in translations(stored, lang).items()
+                        if source.get(term, value) != value
+                        and (overwrite or value == term)
+                        and (terms is None or (view.key, lang, term) in terms)
                     }
-                    if terms:
-                        copy.with_context(no_cow=True).update_field_translations(
-                            "arch_db", {lang: terms}, source_lang="en_US"
-                        )
+                updates = {lang: new for lang, new in updates.items() if new}
+                if updates:
+                    copy.update_field_translations(
+                        "arch_db", updates, source_lang="en_US"
+                    )
 
     def _copy_my2_website_views(self):
         """Copy the portal views to websites that use theme_compassion_2025.

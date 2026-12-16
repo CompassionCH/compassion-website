@@ -84,7 +84,8 @@ def reapply_translations(env, module, terms):
     env.invalidate_all()
     env["website"]._translate_my2_view_copies(
         [lang for lang in terms if lang in installed],
-        corrected={
+        overwrite=True,
+        terms={
             (xmlid, lang, msgid)
             for kind, model, field, xmlid, msgid, lang in wanted
             if (kind, model, field) == ("model_terms", "ir.ui.view", "arch_db")
