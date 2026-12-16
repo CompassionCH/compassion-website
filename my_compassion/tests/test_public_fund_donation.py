@@ -1592,11 +1592,12 @@ class TestPublicFundDonation(HttpCase):
                 "body_html": '<p>Dear <t t-out="object.partner_id.name"/></p>',
             }
         )
+        name = f"Visitor Thanks ({model})"
         return self.env["partner.communication.config"].create(
             {
-                "name": "Visitor Thanks",
+                "name": name,
                 "model_id": self.env["ir.model"]._get_id(model),
-                "source_id": self.env["utm.source"].create({"name": "Thanks"}).id,
+                "source_id": self.env["utm.source"].create({"name": name}).id,
                 "send_mode": "digital",
                 "email_template_id": template.id,
                 "forbid_merging": True,
@@ -1792,6 +1793,7 @@ class TestPublicFundDonation(HttpCase):
         self._give_email()
         donor = self._cart().partner_id.with_context(queue_job__no_delay=True)
         not_held = self._partner_letter(config, donor)
+        self.assertIn(donor.MY2_PLACEHOLDER_NAME, not_held.body_html)
         not_held.send()
         self.assertEqual(not_held.state, "done")
         config.my2_wait_for_name = True
