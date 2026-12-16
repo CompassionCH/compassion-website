@@ -45,6 +45,23 @@
         <field name="trip_type_id" invisible="not is_trip" required="is_trip" />
       </field>
       <notebook>
+        <page string="Website" name="website_texts">
+          <div class="text-muted mb-3">
+            Texts of the event page. Fill them in every language of the website.
+          </div>
+          <separator string="Banner text" />
+          <field name="website_intro" nolabel="1" />
+          <separator string="Page text" />
+          <field name="website_description" nolabel="1" />
+          <separator string="Information list" />
+          <div class="text-muted">
+            One line per item, as "Label: value", for instance
+            "Flights: Not included". Date, number of participants, languages,
+            registration closure, travel costs, fundraising goal and deposit
+            are added automatically; only type other lines here.
+          </div>
+          <field name="website_side_info" nolabel="1" />
+        </page>
         <page string="Trips" name="trip_communication" invisible="not is_trip">
           <div class="text-muted mb-3">
             These texts are pulled into the trip communication rules. Fill them in
