@@ -8,12 +8,16 @@
 ##############################################################################
 import re
 from importlib import util
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
 from lxml import html
 
 from odoo.tests import HttpCase, tagged
+from odoo.tools.translate import TranslationImporter
+
+from odoo.addons.my_compassion.tools.translations import reapply_translations
 
 BOUND_KEYS = [
     "my_compassion.my2_login_template",
@@ -119,6 +123,86 @@ class TestMy2WebsiteViews(HttpCase):
         self.website._copy_my2_website_views()
         self.assertFalse(copy.active)
         self.assertEqual(len(self._copies()), len(BOUND_KEYS))
+
+    def _polish_catalog(self, translation):
+        """The catalog of the module with one translation of the Name label."""
+        catalog = BytesIO(
+            (
+                'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                "#. module: my_compassion\n"
+                "#: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_fields\n"
+                f'msgid "Given name"\nmsgstr "{translation}"\n'
+            ).encode()
+        )
+        catalog.name = "pl_PL.po"
+        return catalog
+
+    def _update_with_a_new_label(self):
+        """What a module update does before it loads the catalogs: the new text
+        of the view reaches the copies, in English."""
+        self.env["res.lang"]._activate_lang("pl_PL")
+        view = self.env.ref("my_compassion.my2_signup_fields")
+        copy = self._copies().filtered(lambda v: v.key == view.key)
+        arch = view.with_context(lang=None).arch_db
+        self.assertIn(">Name<", arch)
+        view.with_context(
+            install_filename="my_compassion/templates/pages/my2_login_template.xml"
+        )._load_records_write({"arch": arch.replace(">Name<", ">Given name<")})
+        self.assertIn("Given name", copy.with_context(lang="pl_PL").arch_db)
+        return view, copy
+
+    def _load_catalog(self, translation, overwrite=False):
+        importer = TranslationImporter(self.env.cr, verbose=False)
+        importer.load(self._polish_catalog(translation), "po", "pl_PL")
+        importer.save(overwrite=overwrite)
+        self.env.invalidate_all()
+
+    def _finish_loading(self, overwrite=False):
+        """The step of Odoo that follows the import of the catalogs."""
+        with patch.object(TranslationImporter, "load_file"):
+            self.env["ir.module.module"]._load_module_terms(
+                ["my_compassion"], {"pl_PL"}, overwrite=overwrite
+            )
+        self.env.invalidate_all()
+
+    def test_copy_gets_the_translations_of_a_later_version(self):
+        _view, copy = self._update_with_a_new_label()
+        self._load_catalog("Imię")
+        self._finish_loading()
+        self.assertIn("Imię", copy.with_context(lang="pl_PL").arch_db)
+        self.assertNotIn("Given name", copy.with_context(lang="pl_PL").arch_db)
+        self.assertIn("Given name", copy.with_context(lang="en_US").arch_db)
+        self.assertFalse(copy.arch_updated)
+
+    def test_translation_edited_on_the_website_is_kept(self):
+        _view, copy = self._update_with_a_new_label()
+        copy.update_field_translations(
+            "arch_db", {"pl_PL": {"Given name": "Twoje imię"}}
+        )
+        self._load_catalog("Imię")
+        self._finish_loading()
+        self.assertIn("Twoje imię", copy.with_context(lang="pl_PL").arch_db)
+        self._finish_loading(overwrite=True)
+        self.assertNotIn("Twoje imię", copy.with_context(lang="pl_PL").arch_db)
+
+    def test_corrected_translation_reaches_the_copy(self):
+        view, copy = self._update_with_a_new_label()
+        for record in view | copy:
+            record.update_field_translations(
+                "arch_db", {"pl_PL": {"Given name": "Nazwa"}}
+            )
+        reference = "model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_fields"
+
+        def load_file(importer, _path, lang):
+            importer.load(self._polish_catalog("Imię"), "po", lang)
+
+        with patch.object(TranslationImporter, "load_file", load_file):
+            reapply_translations(
+                self.env, "my_compassion", {"pl_PL": [[reference, "Given name"]]}
+            )
+        self.env.invalidate_all()
+        for record in view | copy:
+            self.assertIn("Imię", record.with_context(lang="pl_PL").arch_db)
 
     def test_bound_view_copy_keeps_polish_translation(self):
         source = self.env.ref("my_compassion.my2_signup_fields")

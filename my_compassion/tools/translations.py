@@ -22,7 +22,8 @@ def reapply_translations(env, module, terms):
     database that holds the old one. This re-applies just the corrected
     terms; a term not listed keeps whatever is stored, including a
     translation staff edited. Records flagged noupdate are left alone, as
-    Odoo's own overwrite does.
+    Odoo's own overwrite does. The copies of the portal views on the other
+    MyCompassion websites get the corrected terms too.
 
     :param module: technical name of the module whose catalogs are read
     :param terms: ``{lang: [[reference, msgid], ...]}``, a reference being a
@@ -80,5 +81,14 @@ def reapply_translations(env, module, terms):
     importer.model_terms_translations = model_terms
     importer.model_translations = model_values
     importer.save(overwrite=True)
+    env.invalidate_all()
+    env["website"]._translate_my2_view_copies(
+        [lang for lang in terms if lang in installed],
+        corrected={
+            (xmlid, lang, msgid)
+            for kind, model, field, xmlid, msgid, lang in wanted
+            if (kind, model, field) == ("model_terms", "ir.ui.view", "arch_db")
+        },
+    )
     _logger.info("Re-applied %s corrected translations of %s.", count, module)
     return count

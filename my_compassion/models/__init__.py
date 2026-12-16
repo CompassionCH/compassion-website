@@ -33,6 +33,7 @@ from . import (
     contracts,
     ir_binary,
     ir_http,
+    ir_module_module,
     account_payment_mode,
     payment_provider,
     payment_transaction,

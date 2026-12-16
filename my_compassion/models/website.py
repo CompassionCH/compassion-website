@@ -396,6 +396,78 @@ class Website(models.Model):
                     )
         self._copy_my2_website_views()
 
+    @api.model
+    def _my2_bound_views(self):
+        """The views of this module bound to `my_compassion.my2_website`, not
+        the copy-on-write ones of that website."""
+        view_obj = self.env["ir.ui.view"].sudo().with_context(active_test=False)
+        my2_website = self.env.ref(
+            "my_compassion.my2_website", raise_if_not_found=False
+        )
+        if not my2_website:
+            return view_obj
+        return view_obj.search(
+            [
+                ("website_id", "=", my2_website.id),
+                ("key", "=like", "my_compassion.%"),
+            ],
+            order="id",
+        ).filtered(lambda v: v.xml_id == v.key)
+
+    @api.model
+    def _translate_my2_view_copies(self, langs, overwrite=False, corrected=()):
+        """Give the copies of the portal views the translations of the original.
+
+        Odoo does it for the website copies of the views shared by every
+        website, not for those of a view bound to one. As there, a term already
+        translated on the copy is kept, unless overwrite is set or the term is
+        one of the corrected ones.
+
+        :param langs: codes of the languages to translate
+        :param corrected: (view key, language code, English term) tuples
+        """
+        field = self.env["ir.ui.view"]._fields["arch_db"]
+
+        def translations(view, lang):
+            values = field._get_stored_translations(view) or {}
+            english = values.get("en_US")
+            if not english:
+                return {}
+            terms = field.get_translation_dictionary(
+                english, {lang: values.get(lang, english)}
+            )
+            return {term: by_lang[lang] for term, by_lang in terms.items()}
+
+        for view in self._my2_bound_views():
+            copies = view.search(
+                [
+                    ("key", "=", view.key),
+                    ("website_id", "not in", (False, view.website_id.id)),
+                ]
+            )
+            for lang in set(langs) - {"en_US"}:
+                original = {
+                    term: value
+                    for term, value in translations(view, lang).items()
+                    if value != term
+                }
+                for copy in copies if original else ():
+                    terms = {
+                        term: original[term]
+                        for term, value in translations(copy, lang).items()
+                        if term in original
+                        and value != original[term]
+                        and (
+                            overwrite
+                            or value == term
+                            or (view.key, lang, term) in corrected
+                        )
+                    }
+                    if terms:
+                        copy.with_context(no_cow=True).update_field_translations(
+                            "arch_db", {lang: terms}, source_lang="en_US"
+                        )
+
     def _copy_my2_website_views(self):
         """Copy the portal views to websites that use theme_compassion_2025.
 
@@ -407,20 +479,11 @@ class Website(models.Model):
         builder. The views of other modules bound to
         `my_compassion.my2_website` (e.g. a country's) are not copied.
         """
-        my2_website = self.env.ref(
-            "my_compassion.my2_website", raise_if_not_found=False
-        )
+        bound_views = self._my2_bound_views()
+        my2_website = bound_views.website_id
         if not my2_website:
             return
         view_obj = self.env["ir.ui.view"].sudo().with_context(active_test=False)
-        # The module's own views, not the website's copy-on-write ones.
-        bound_views = view_obj.search(
-            [
-                ("website_id", "=", my2_website.id),
-                ("key", "=like", "my_compassion.%"),
-            ],
-            order="id",
-        ).filtered(lambda v: v.xml_id == v.key)
         for website in self - my2_website:
             if not website._my2_uses_compassion_theme():
                 _logger.info(
