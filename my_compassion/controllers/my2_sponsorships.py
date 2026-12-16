@@ -14,7 +14,7 @@ from dateutil.relativedelta import relativedelta
 from werkzeug.exceptions import BadRequest, NotFound
 
 from odoo import Command, fields, http
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 from odoo.tools.translate import _
 
@@ -131,7 +131,7 @@ class MyCompassionSponsorshipsController(http.Controller):
         Renders the write and pray variant of the sponsorships page.
 
         Write&Pray is Switzerland-only: the free, no-financial-support
-        godparent role it offers is not a product the other countries sell.
+        sponsorship role it offers is not a product the other countries sell.
 
         return: An HTTP response containing a rendered template with the
         sponsorships landing page.
@@ -177,14 +177,10 @@ class MyCompassionSponsorshipsController(http.Controller):
             except ChildNotFound:
                 # Error is already logged, the frontend will just show no results
                 pass
-        # Query matching children
+        # Query matching children, in the order the website's setting names
         domain = self._get_filtered_domain(post)
-        total_results = child_obj.search_count(domain)
-        children = child_obj.search(
-            domain,
-            limit=limit,
-            offset=offset,
-            order="unsponsored_since asc, create_date asc, completion_date asc",
+        children, total_results = child_obj._my2_available_children(
+            domain, limit, offset, request.website
         )
 
         html_content = request.env["ir.qweb"]._render(
@@ -485,21 +481,34 @@ class MyCompassionNewSponsorshipController(http.Controller):
         posted here is trusted, the required fields included.
         return: A redirection to the thank-you page, which now has no form
         left to show, or the form again with an error when a required field
-        came back empty.
+        came back empty or the partner refused a value (e.g. a country
+        module's phone number check).
         """
         sponsorship = self._fetch_details_signup(sponsorship_id, details_token)
         values = self._details_form_values(post)
+        errors = []
         if not (values["firstname"] and values["lastname"] and values["phone"]):
+            errors.append(_("Please tell us your name and phone number."))
+        errors.append(self._details_extra_error(values, sponsorship))
+        error = " ".join(filter(None, errors))
+        if not error:
+            try:
+                # Nothing is kept from a refused write: the form comes back
+                # with the partner's message and what was typed.
+                with request.env.cr.savepoint():
+                    sponsorship._my2_apply_details(values)
+            except (UserError, ValidationError) as refusal:
+                error = refusal.args[0] if refusal.args else str(refusal)
+        if error:
             return request.render(
                 "my_compassion.my2_new_sponsorship_thank_you_page",
                 self._thank_you_values(
                     sponsorship,
                     details_token=details_token,
-                    details_error=_("Please tell us your name and phone number."),
+                    details_error=error,
                     submitted=values,
                 ),
             )
-        sponsorship._my2_apply_details(values)
         self._add_sponsorship_to_session(sponsorship.id)
         return request.redirect(
             f"/my2/new-sponsorship/thank-you?sponsorship_id={sponsorship.id}"
@@ -521,11 +530,18 @@ class MyCompassionNewSponsorshipController(http.Controller):
         page.
 
         Gated by the same token as the form itself, so this cannot be turned
-        into "post a sponsorship id, mail that sponsor".
+        into "post a sponsorship id, mail that sponsor". Where the form is a
+        required step (recurring.contract._my2_details_mandatory) there is
+        no later: the sponsor is sent back to the form.
         return: A redirection to the thank-you page, telling them to look in
-        their mailbox.
+        their mailbox, or showing the form again.
         """
         sponsorship = self._fetch_details_signup(sponsorship_id, details_token)
+        if sponsorship._my2_details_mandatory():
+            return request.redirect(
+                f"/my2/new-sponsorship/thank-you?sponsorship_id={sponsorship.id}"
+                f"&details_token={details_token}"
+            )
         token = sponsorship._my2_send_details_reminder()
         return request.redirect(
             f"/my2/new-sponsorship/thank-you?sponsorship_id={sponsorship.id}"
@@ -579,9 +595,13 @@ class MyCompassionNewSponsorshipController(http.Controller):
 
         The token decides: empty means there is no form to offer, either
         because the details are already in or because this visitor never
-        proved the signup is theirs.
+        proved the signup is theirs. A required form
+        (recurring.contract._my2_details_mandatory) is never put off by the
+        details_emailed flag, which is only a query parameter.
         """
         token = False
+        if details_emailed and sponsorship._my2_details_mandatory():
+            details_emailed = None
         if sponsorship._my2_details_pending() and not details_emailed:
             if details_token and sponsorship._my2_check_details_token(details_token):
                 # The emailed link carries its own proof. Handed straight
@@ -637,8 +657,8 @@ class MyCompassionNewSponsorshipController(http.Controller):
             )
         return values
 
-    @staticmethod
-    def _details_form_values(post):
+    @classmethod
+    def _details_form_values(cls, post):
         """The details form's submission, cleaned up.
 
         Whitespace-only is empty (an empty required field is the client's
@@ -658,7 +678,38 @@ class MyCompassionNewSponsorshipController(http.Controller):
             "zip": text("zip"),
             "city": text("city"),
             "country_id": country.exists().id,
+            **cls._details_extra_form_values(post),
         }
+
+    @classmethod
+    def _details_extra_form_values(cls, post):
+        """Hook: the country-specific fields of the details form.
+
+        Paired with the my2_new_sponsorship_details_extra_fields template
+        slot and with _my2_details_extra_partner_vals, which is what
+        actually saves them. Empty here - see the template for why.
+        """
+        return {}
+
+    @classmethod
+    def _details_extra_error(cls, values, sponsorship):
+        """Hook: message to show above the form instead of saving, or "".
+
+        Runs on the submission of the extra fields, before anything is
+        written. Validating here rather than letting a model constraint
+        raise is deliberate: this route is public and runs once the
+        sponsorship is created, usually paid, so a ValidationError would be
+        a 500 on the page the sponsor reached by signing up.
+
+        Whether an extra field may be left empty is the country module's
+        call. Where the form is a required step
+        (recurring.contract._my2_details_mandatory) it has no "do this
+        later", so the sponsor only gets past this message by changing what
+        they typed. Requiring a field some sponsors cannot fill, such as a
+        national ID a foreign resident does not have, would leave them stuck
+        on the form after signing up.
+        """
+        return ""
 
     @staticmethod
     def _owns_signup(sponsorship):
@@ -724,6 +775,15 @@ class MyCompassionNewSponsorshipController(http.Controller):
             f"/web/login?{urlencode({'redirect': request.httprequest.full_path})}"
         )
 
+        # The payment modes the step offers, one radio each, in the
+        # fast-checkout step's form column (see standard_step.xml). The
+        # step's own Continue button below them submits the checked mode.
+        payment_mode_buttons = wizard._get_payment_mode_buttons()
+        # Whether this step offers payment modes at all. Such a step renders
+        # its own Continue instead of the generic button, so with an empty
+        # list above it renders no submit.
+        step_offers_payment_modes = wizard._step_offers_payment_modes()
+
         # Render step template first
         inner_step_html = request.env["ir.qweb"]._render(
             wizard.current_step.template.id,
@@ -738,6 +798,8 @@ class MyCompassionNewSponsorshipController(http.Controller):
                 "sponsorship_amount": _product_display_price("sponsorship"),
                 "sponsorship_plus_extra": _product_display_price("fund_gen"),
                 "login_url_redirect": login_url_redirect,
+                "payment_mode_buttons": payment_mode_buttons,
+                "step_offers_payment_modes": step_offers_payment_modes,
             },
         )
 
@@ -748,13 +810,8 @@ class MyCompassionNewSponsorshipController(http.Controller):
                 "wizard": wizard,
                 "inner_step_html": inner_step_html,
                 "currency_name": currency_name,
-                # The step's own submit buttons, when it has any: one per
-                # payment mode, in place of the generic Continue/Finish one.
-                "payment_mode_buttons": wizard._get_payment_mode_buttons(),
-                # Whether those buttons are this step's submit at all, which
-                # is what says if the generic button may stand in when the
-                # list above is empty.
-                "step_offers_payment_modes": wizard._step_offers_payment_modes(),
+                "payment_mode_buttons": payment_mode_buttons,
+                "step_offers_payment_modes": step_offers_payment_modes,
             },
         )
 

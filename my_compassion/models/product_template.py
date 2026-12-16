@@ -156,7 +156,7 @@ class ProductTemplate(models.Model):
         product_limits = (
             self.env["gift.threshold.settings"]
             .sudo()
-            .search([("gift_type_id", "=", self.sponsorship_gift_type_id.id)], limit=1)
+            ._get_rule(self.sponsorship_gift_type_id, company.currency_id)
         )
         if product_limits:
             limits["min_amount"] = product_limits.currency_id._convert(

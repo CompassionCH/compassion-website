@@ -108,6 +108,10 @@
           <field name="emergency_phone" />
           <field name="emergency_relation_type" />
         </group>
+        <group name="agreements" string="Agreements on the registration form">
+          <field name="fundraising_effort_agreed" invisible="not fundraising" />
+          <field name="criminal_record_extract_agreed" />
+        </group>
         <group name="tasks" string="Tasks">
           <field name="task_ids" nolabel="1">
             <list decoration-muted="done == True" editable="top">

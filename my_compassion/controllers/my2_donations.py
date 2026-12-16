@@ -58,7 +58,7 @@ class MyCompassionDonationsController(CustomerPortal):
                 )
             raise NotFound()
         sponsorships = self._get_gift_eligible_sponsorships(request.env.user.partner_id)
-        donation_limits = request.env["gift.threshold.settings"].sudo().search([])
+        donation_limits = self._my2_gift_limits()
 
         context = {
             "product": product,
@@ -272,7 +272,7 @@ class MyCompassionDonationsController(CustomerPortal):
             request.session["sale_last_order_id"] = order.id
 
         # Fetch gift thresholds
-        limits = request.env["gift.threshold.settings"].sudo().search([])
+        limits = self._my2_gift_limits()
 
         # Payment form context for the embedded standard payment form. The
         # landing route confirms the order and redirects to /shop/confirmation;
@@ -449,7 +449,7 @@ class MyCompassionDonationsController(CustomerPortal):
         if not order_line:
             raise NotFound()
 
-        limits = request.env["gift.threshold.settings"].sudo().search([])
+        limits = self._my2_gift_limits()
 
         render_attrs = {
             "product": order_line.product_template_id,
@@ -535,7 +535,7 @@ class MyCompassionDonationsController(CustomerPortal):
         )
 
         sponsorships = self._get_gift_eligible_sponsorships(request.env.user.partner_id)
-        limits = request.env["gift.threshold.settings"].sudo().search([])
+        limits = self._my2_gift_limits()
 
         return request.render(
             "my_compassion.my2_add_a_gift_page",
@@ -773,6 +773,16 @@ class MyCompassionDonationsController(CustomerPortal):
             "donor_details_prefill": {"firstname": firstname, "lastname": lastname},
             "donor_details_error": bool(kwargs.get("details_error")),
         }
+
+    @staticmethod
+    def _my2_gift_limits():
+        """The gift limits of the website: one per gift type, in the
+        currency of the website's company when it has its own."""
+        return (
+            request.env["gift.threshold.settings"]
+            .sudo()
+            ._get_rules(request.website.company_id.currency_id)
+        )
 
     def _get_gift_eligible_sponsorships(self, partner):
         """Sponsorships that can receive a gift."""

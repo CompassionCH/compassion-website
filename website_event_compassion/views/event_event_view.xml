@@ -46,6 +46,15 @@
                     {'default_amount_objective': participants_amount_objective, 'default_event_type_id': event_type_id}
                 </attribute>
       </xpath>
+      <xpath expr="//field[@name='seats_limited']/.." position="after">
+        <field name="seats_min" />
+        <field
+          name="website_language_ids"
+          widget="many2many_tags"
+          options="{'no_create': True}"
+        />
+        <field name="registration_deadline" />
+      </xpath>
       <field name="organizer_id" position="after">
         <field name="compassion_event_id" />
       </field>

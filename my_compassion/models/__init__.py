@@ -8,6 +8,7 @@
 ##############################################################################
 from . import (
     communication_job,
+    communication_config,
     compassion_child_pictures,
     compassion_project,
     contract_group,
@@ -36,5 +37,6 @@ from . import (
     payment_transaction,
     recurring_contract_origin,
     res_partner_match,
+    res_config_settings,
     website,
 )
