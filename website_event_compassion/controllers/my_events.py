@@ -235,6 +235,9 @@ class MyEventsFormController(WebsiteForm):
             return json.dumps({"error_fields": e.args[0]})
         values["registration_id"] = registration.id
         if model_name == "event.flight":
+            flight_types = request.env["event.flight"]._fields["flight_type"]
+            if values.get("flight_type") not in dict(flight_types.selection):
+                return json.dumps({"error_fields": {"flight_type": "selection"}})
             record = self._save_flight(registration, values)
         else:
             record = request.env[model_name].sudo().create(values)
@@ -243,13 +246,23 @@ class MyEventsFormController(WebsiteForm):
     def _save_flight(self, registration, values):
         """A participant has one flight of each type: entering it again
         corrects it."""
-        flight_types = dict(
-            request.env["event.flight"]._fields["flight_type"].selection
+        # One flight form at a time per registration. The same form sent
+        # twice at once (double click) would create the flight twice and
+        # break its unique constraint: the second one finds the lock taken,
+        # Odoo retries it once the first is saved, and it corrects that one.
+        request.env.cr.execute(
+            "SELECT id FROM event_registration WHERE id = %s FOR NO KEY UPDATE NOWAIT",
+            [registration.id],
         )
-        if values.get("flight_type") not in flight_types:
-            raise NotFound()
-        flight = registration.flight_ids.filtered(
-            lambda f: f.flight_type == values["flight_type"]
+        flight = (
+            request.env["event.flight"]
+            .sudo()
+            .search(
+                [
+                    ("registration_id", "=", registration.id),
+                    ("flight_type", "=", values["flight_type"]),
+                ]
+            )
         )
         if flight:
             flight.write(values)
