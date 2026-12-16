@@ -10,9 +10,17 @@
           <group>
             <field name="privacy_policy_url" widget="url" />
             <field name="terms_url" widget="url" />
+            <field name="footer_contact_url" widget="url" />
+            <field name="footer_main_site_url" widget="url" />
             <field name="footer_address" />
             <field name="footer_phone" />
             <field name="footer_company_ids" />
+          </group>
+        </page>
+        <page string="MyCompassion" name="page_my_compassion">
+          <group>
+            <field name="my2_letter_language_ids" widget="many2many_tags" />
+            <field name="my2_letter_reminder" />
           </group>
         </page>
       </xpath>

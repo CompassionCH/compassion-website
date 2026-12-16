@@ -939,6 +939,7 @@ msgstr "Nesten ferdig"
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_user_details
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_form
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_login_prompt
 msgid "Already have an account?"
 msgstr "Har du allerede en konto?"
 
@@ -1779,6 +1780,11 @@ msgid ""
 msgstr ""
 "Last ned\n"
 "                                <i class=\"icon-download01 ms-auto\"/>"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+msgid "Download photo"
+msgstr "Last ned bilde"
 
 #. module: my_compassion
 #. odoo-javascript
@@ -2743,6 +2749,7 @@ msgstr "Poststed"
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_user_details
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_form
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_login_prompt
 msgid "Log in"
 msgstr "Logg inn"
 
@@ -3149,8 +3156,8 @@ msgstr "Ingen barn funnet for de valgte søkekriteriene."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
-msgid "No correspondences"
-msgstr "Ingen brevveksling"
+msgid "No letter received yet"
+msgstr "Ingen brev mottatt ennå"
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_donations_history_content
@@ -3361,11 +3368,6 @@ msgid ""
 msgstr ""
 "Betal den første måneden for å starte\n"
 "                fadderskapet ditt for"
-
-#. module: my_compassion
-#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_fast_checkout
-msgid "Pay with"
-msgstr "Betal med"
 
 #. module: my_compassion
 #: model:ir.model.fields,field_description:my_compassion.field_new_sponsorship_wizard__payment_method
@@ -4330,15 +4332,6 @@ msgid "Target Pages"
 msgstr "Målsider"
 
 #. module: my_compassion
-#: model:ir.model.fields,help:my_compassion.field_website__sponsor_child_url
-msgid ""
-"Target of the 'start a sponsorship' link shown to users without "
-"sponsorships. Defaults to /my2/children when empty."
-msgstr ""
-"Målet for «start et fadderskap»-lenken som vises til brukere uten "
-"fadderskap. Bruker /my2/children når feltet er tomt."
-
-#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
 msgid "Template"
 msgstr "Mal"
@@ -5097,6 +5090,11 @@ msgid "What does the extra go to?"
 msgstr "Hva går tillegget til?"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid "What is my reference?"
+msgstr "Hva er referansen min?"
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 msgid "Which describes you?"
 msgstr "Hva beskriver deg?"
@@ -5405,6 +5403,13 @@ msgid "Your receipt goes to"
 msgstr ""
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid ""
+"Your reference number helps us identify you and your sponsorship when you\n"
+"                          contact our sponsor service. Please keep it at hand when you contact us."
+msgstr "Referansenummeret ditt hjelper oss å identifisere deg og fadderskapet ditt når du kontakter fadderservicen vår. Ha gjerne referansenummeret ditt for hånden når du kontakter oss."
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_description
 msgid ""
 "You’ll receive an email with everything you need to start the Write&amp;Pray"
@@ -5657,3 +5662,52 @@ msgstr ""
 "ventende først: barna som har ventet lengst, kommer først. Bland land: først"
 " barnet i hvert land som har ventet lengst, deretter det nest lengst "
 "ventende i hvert land, og så videre."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "I am writing in"
+msgstr "Jeg skriver på"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Choose a language"
+msgstr "Vennligst velg et språk"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Craft or colouring sheet"
+msgstr "Kreativ oppgave eller fargeleggingsbilde"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Add a sheet (optional)"
+msgstr "Legg til et ark (valgfritt)"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Choose a craft or colouring sheet"
+msgstr "Velg en kreativ oppgave eller et fargeleggingsbilde"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "It is printed as an extra page after your letter."
+msgstr "Det skrives ut som en ekstra side etter brevet ditt."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "No sheet"
+msgstr "Ingen ark"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
+msgid "Complete payment"
+msgstr "Fullfør betalingen"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.child_unavailable_page
+msgid ""
+"Someone else has just decided to sponsor this child. But don't leave just yet,\n"
+"                                    other children are waiting for life-changing support. Would you like to sponsor\n"
+"                                    one of these children?"
+msgstr "Noen andre har akkurat bestemt seg for å bli fadder for dette barnet. Men ikke gå ennå – andre barn venter på støtte som forandrer livet. Vil du bli fadder for ett av disse barna?"

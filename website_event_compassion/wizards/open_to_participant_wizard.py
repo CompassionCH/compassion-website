@@ -58,6 +58,8 @@ class OpenEventToParticipant(models.TransientModel):
             "fundraising": self.fundraising,
             "donation_product_id": self.donation_product_id.id,
             "sponsorship_donation_value": self.sponsorship_donation_value,
+            # Shown on the trip page (T3687)
+            "seats_min": self.seats_min,
         }
         if self.seats_max:
             # Otherwise keep the limit defined on the registration template,
