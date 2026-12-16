@@ -24,7 +24,6 @@ _logger = logging.getLogger(__name__)
 
 @tagged("post_install", "-at_install")
 class TestDonationFlow(HttpCase):
-    TEST_DOMAIN = "http://127.0.0.1:8069"
     CUSTOM_AMOUNT_TEST = 75
     MOCK_TEST_DATA = {
         "product_name": "Test Product",
@@ -63,7 +62,7 @@ class TestDonationFlow(HttpCase):
             raise AssertionError("FATAL: Target website (MyCompassion) not found!")
 
         # Must be localhost so that authentication cookies are accepted
-        target_website.write({"domain": self.TEST_DOMAIN})
+        target_website.write({"domain": self.base_url()})
 
         # Force environment context to this website
         self.env = self.env(context={"website_id": target_website.id})
@@ -163,6 +162,7 @@ class TestDonationFlow(HttpCase):
         self.donation_product = self.env["product.template"].create(
             {
                 "name": self.MOCK_TEST_DATA["product_name"],
+                "taxes_id": False,
                 "list_price": self.MOCK_TEST_DATA["price"],
                 "activate_for_my_compassion": True,
                 "my_compassion_name": self.MOCK_TEST_DATA["product_name"],
@@ -185,7 +185,7 @@ class TestDonationFlow(HttpCase):
     def test_single_one_time_fund_with_suggested_amount(self):
         _logger.info("START TEST: single_one_time_fund_with_suggested_amount")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_one_time_fund_with_suggested_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -236,7 +236,7 @@ class TestDonationFlow(HttpCase):
     def test_single_one_time_fund_with_custom_amount(self):
         _logger.info("START TEST: single_one_time_fund_with_custom_amount")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_one_time_fund_with_custom_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -291,7 +291,7 @@ class TestDonationFlow(HttpCase):
     def test_single_monthly_fund_with_suggested_amount(self):
         _logger.info("START TEST: single_monthly_fund_with_suggested_amount")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_monthly_fund_with_suggested_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -346,7 +346,7 @@ class TestDonationFlow(HttpCase):
     def test_single_monthly_fund_with_custom_amount(self):
         _logger.info("START TEST: single_monthly_fund_with_custom_amount")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_monthly_fund_with_custom_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -410,7 +410,7 @@ class TestDonationFlow(HttpCase):
             }
         )
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
 
         self.start_tour(
             start_url,
@@ -491,7 +491,7 @@ class TestDonationFlow(HttpCase):
     def test_full_flow_add_and_remove_item(self):
         _logger.info("START TEST: test_full_flow_add_and_remove_item")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_one_time_fund_with_suggested_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -575,7 +575,7 @@ class TestDonationFlow(HttpCase):
     def test_full_flow_add_and_edit_item(self):
         _logger.info("START TEST: test_full_flow_add_and_edit_item_in_cart")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_one_time_fund_with_suggested_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -673,7 +673,7 @@ class TestDonationFlow(HttpCase):
     def test_single_one_time_fund_through_modal(self):
         _logger.info("START TEST: single_one_time_fund_through_modal")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "single_one_time_fund_through_modal"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)
@@ -724,7 +724,7 @@ class TestDonationFlow(HttpCase):
     def test_try_to_submit_empty_custom_amount(self):
         _logger.info("START TEST: try_to_submit_empty_custom_amount")
 
-        start_url = f"{self.TEST_DOMAIN}/my2/dashboard"
+        start_url = "/my2/dashboard"
         tour_name = "try_to_submit_empty_custom_amount"
 
         self.start_tour(start_url, tour_name, login="admin", timeout=180)

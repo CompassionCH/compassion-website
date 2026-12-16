@@ -754,16 +754,10 @@ class TestPublicFundDonation(HttpCase):
 
     def _payment_values(self, cart, **values):
         """What the payment form posts to create a transaction."""
-        provider = self.env["payment.provider"].create(
-            {
-                "name": "Visitor Form Provider",
-                "code": "none",
-                "company_id": self.website.company_id.id,
-            }
-        )
+        if "provider_id" not in values:
+            values["provider_id"] = self._card_saving_provider().id
         return {
             "access_token": cart._portal_ensure_token(),
-            "provider_id": provider.id,
             "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
             "token_id": None,
             "amount": cart.amount_total,
@@ -1598,11 +1592,12 @@ class TestPublicFundDonation(HttpCase):
                 "body_html": '<p>Dear <t t-out="object.partner_id.name"/></p>',
             }
         )
+        name = f"Visitor Thanks ({model})"
         return self.env["partner.communication.config"].create(
             {
-                "name": "Visitor Thanks",
+                "name": name,
                 "model_id": self.env["ir.model"]._get_id(model),
-                "source_id": self.env["utm.source"].create({"name": "Thanks"}).id,
+                "source_id": self.env["utm.source"].create({"name": name}).id,
                 "send_mode": "digital",
                 "email_template_id": template.id,
                 "forbid_merging": True,
@@ -1798,6 +1793,7 @@ class TestPublicFundDonation(HttpCase):
         self._give_email()
         donor = self._cart().partner_id.with_context(queue_job__no_delay=True)
         not_held = self._partner_letter(config, donor)
+        self.assertIn(donor.MY2_PLACEHOLDER_NAME, not_held.body_html)
         not_held.send()
         self.assertEqual(not_held.state, "done")
         config.my2_wait_for_name = True
