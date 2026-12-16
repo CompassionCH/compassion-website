@@ -754,16 +754,10 @@ class TestPublicFundDonation(HttpCase):
 
     def _payment_values(self, cart, **values):
         """What the payment form posts to create a transaction."""
-        provider = self.env["payment.provider"].create(
-            {
-                "name": "Visitor Form Provider",
-                "code": "none",
-                "company_id": self.website.company_id.id,
-            }
-        )
+        if "provider_id" not in values:
+            values["provider_id"] = self._card_saving_provider().id
         return {
             "access_token": cart._portal_ensure_token(),
-            "provider_id": provider.id,
             "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
             "token_id": None,
             "amount": cart.amount_total,

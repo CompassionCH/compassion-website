@@ -320,8 +320,7 @@ class TestDigitalFixit(DigitalSeamCase):
             self.assertEqual(len(self._fixit_jobs(self.invitation_config)), 1)
 
     def test_portal_invitation_trigger_bank_waiting(self):
-        journal = self.env["account.journal"].search([("type", "=", "sale")], limit=1)
-        company = journal.company_id
+        company = self.env.company
         bank_mode = self.env["account.payment.mode"].create(
             {
                 "name": "Fixit Bank Mode",

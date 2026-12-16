@@ -108,7 +108,7 @@ class TestFastCheckoutDetails(HttpCase, DigitalSeamCase):
         self.env["payment.transaction"].create(
             {
                 "provider_id": self.signup.payment_mode_id.payment_provider_id.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "partner_id": self.signup.partner_id.id,
                 "amount": invoice.amount_residual,
                 "currency_id": invoice.currency_id.id,

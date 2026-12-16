@@ -63,7 +63,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "partner_id": partner.id,
                 "amount": 100,
                 "currency_id": contract.company_id.currency_id.id,
@@ -99,8 +99,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
                 )
 
     def test_details_deferred_only_for_the_fast_checkout(self):
-        child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(child, "the database needs a child")
+        child = self._make_child()
         public = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -119,7 +118,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
         self.assertFalse(logged_in.details_deferred)
 
     def test_placeholder_only_when_no_name_was_given(self):
-        child = self.env["compassion.child"].search([], limit=1)
+        child = self._make_child()
         wizard = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -174,7 +173,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "partner_id": partner.id,
                 "amount": invoice.amount_residual,
                 "currency_id": invoice.currency_id.id,

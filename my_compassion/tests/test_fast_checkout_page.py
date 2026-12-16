@@ -29,8 +29,7 @@ class TestFastCheckoutOnePage(OptionalPlanMixin, DigitalSeamCase):
 
     def setUp(self):
         super().setUp()
-        self.child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(self.child, "the database needs a child")
+        self.child = self._make_child()
         self.website_company = self.env["res.company"].create({"name": "One Page Co"})
         provider = self.env["payment.provider"].create(
             {

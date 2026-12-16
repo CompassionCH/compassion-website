@@ -33,6 +33,7 @@ class DigitalSeamCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.ref("base.EUR").active = True
         cls.company = cls.env["res.company"].create({"name": "Digital Seam Test Co"})
         cls.partner = cls.env["res.partner"].create({"name": "Digital Seam Sponsor"})
         cls.pay_method = cls.env.ref("my_compassion.payment_method_psp_token")
@@ -46,29 +47,34 @@ class DigitalSeamCase(TransactionCase):
             }
         )
 
+    def _make_child(self):
+        project = self.env["compassion.project"].create(
+            {"fcp_id": "checkout_fcp", "last_update_date": fields.Date.today()}
+        )
+        return self.env["compassion.child"].create(
+            {
+                "name": "Checkout Child",
+                "global_id": "checkout_child",
+                "local_id": "CK1234567",
+                "project_id": project.id,
+            }
+        )
+
     def _make_digital_contract(self, child=None, company=None):
         """A contract on a provider-backed mode, in a company with a working
         sale accounting setup, with a plain product line. Child-less (no
         GMC) unless a child is passed.
 
-        Without a company the first company that has sale accounting is
-        used. Passing a company builds the whole provider and mode chain in
-        that company instead, which lets a caller stage several companies
-        for multi-company charge tests.
+        Use the current company unless a multi-company test supplies one.
         """
         if company is None:
-            journal = self.env["account.journal"].search(
-                [("type", "=", "sale")], limit=1
-            )
-            self.assertTrue(
-                journal, "the database needs one company with sale accounting"
-            )
-            company = journal.company_id
-        else:
-            journal = self.env["account.journal"].search(
-                [("type", "=", "sale"), ("company_id", "=", company.id)], limit=1
-            )
-            self.assertTrue(journal, "the test company needs sale accounting")
+            company = self.env.company
+        self.assertTrue(
+            self.env["account.journal"].search_count(
+                [("type", "=", "sale"), ("company_id", "=", company.id)]
+            ),
+            "the test company needs sale accounting",
+        )
         bank_journal = self.env["account.journal"].search(
             [("type", "=", "bank"), ("company_id", "=", company.id)], limit=1
         )

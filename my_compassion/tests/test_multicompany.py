@@ -61,8 +61,7 @@ class TestMultiCompany(OptionalPlanMixin, DigitalSeamCase):
             }
         )
         mode.is_published = True
-        child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(child, "the database needs a child")
+        child = self._make_child()
         wizard = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -132,8 +131,7 @@ class TestMultiCompany(OptionalPlanMixin, DigitalSeamCase):
             }
         )
         self.assertFalse(user._is_public())
-        child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(child, "the database needs a child")
+        child = self._make_child()
         wizard = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -206,7 +204,7 @@ class TestMultiCompany(OptionalPlanMixin, DigitalSeamCase):
             }
         )
         other_partner = self.env["res.partner"].create({"name": "Cross Sponsor Other"})
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         token = self.env["payment.token"].create(
             {
                 "provider_id": provider.id,

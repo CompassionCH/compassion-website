@@ -89,24 +89,9 @@ class TestFastCheckoutRoutes(OptionalPlanMixin, HttpCase, DigitalSeamCase):
 
     def setUp(self):
         super().setUp()
-        # An available, unreserved child: wizard_start refuses anything else,
-        # and a leftover reservation would send it to the "child unavailable"
-        # page instead of the checkout.
-        #
-        # Forced into that state rather than searched for: which states an
-        # instance's own child data happens to sit in is exactly the kind of
-        # thing this test must not depend on (a database can legitimately
-        # have every real child already reserved or sponsored), and every
-        # other fixture in this suite already picks "any child" the same
-        # unfiltered way - only its availability is this test's own concern.
-        self.child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(self.child, "the database needs a child")
+        self.child = self._make_child()
         self.child.write(
-            {
-                "state": self.env["compassion.child"]._available_states()[0],
-                "website_reservation_date": False,
-                "website_reservation_id": False,
-            }
+            {"state": self.child._available_states()[0], "is_published": True}
         )
         # child_sponsored drives the GMC hold state, which the routes under
         # test have no part in. Outgoing GMC messages are stubbed for the same
@@ -382,7 +367,7 @@ class TestFastCheckoutRoutes(OptionalPlanMixin, HttpCase, DigitalSeamCase):
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": self.provider.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "amount": invoice.amount_residual,
                 "currency_id": invoice.currency_id.id,
                 "partner_id": signup.partner_id.id,
