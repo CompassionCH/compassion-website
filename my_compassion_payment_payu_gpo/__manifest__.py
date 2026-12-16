@@ -10,7 +10,7 @@
 {
     "name": "MyCompassion - PayU GPO",
     "summary": "Sponsorship cards paid with PayU are saved as recurring cards",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.3.1",
     "category": "Website",
     "author": "Compassion CH",
     "license": "AGPL-3",
