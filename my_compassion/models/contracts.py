@@ -550,6 +550,24 @@ class RecurringContract(models.Model):
                 vals["is_published"] = True
             child.write(vals)
 
+    @api.model
+    def _my2_release_unfinished_checkouts(self, partner):
+        """Cancel the online signups this sponsor never paid, so that a new
+        one does not share (and charge) their invoice. Payments in flight
+        are left alone."""
+        unfinished = self.sudo().search(
+            [
+                ("partner_id", "=", partner.id),
+                ("my2_signup", "=", True),
+                ("state", "in", ("draft", "waiting")),
+                ("payment_mode_id.payment_provider_id", "!=", False),
+            ]
+        )
+        # releasing the child may clear the cache when GMC refuses the hold
+        self.env.flush_all()
+        for contract in unfinished:
+            contract._revert_abandoned_digital_signup(reschedule=False)
+
     # The sponsor gets the escalation delay to fix their card between the
     # first email and the final one. A fix-it email younger than the
     # episode window blocks any new first email. This way a card that

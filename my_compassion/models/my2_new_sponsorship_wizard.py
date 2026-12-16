@@ -443,6 +443,9 @@ class NewSponsorshipWizard(models.TransientModel):
             if self.sponsorship_type == "write_and_pray"
             else self._get_validated_payment_mode(company)
         )
+        # Only when logged in: a visitor could type another sponsor's email
+        if not self.user_id._is_public():
+            self.env["recurring.contract"]._my2_release_unfinished_checkouts(partner)
         group = self.env["recurring.contract.group"]._find_or_create_group(
             partner, company, payment_mode
         )
