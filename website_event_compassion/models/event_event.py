@@ -11,6 +11,9 @@ from datetime import datetime
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# Languages a trip can be held in, in the order the trip page lists them.
+TRIP_LANGUAGES = ["fr_CH", "de_DE", "it_IT", "en_US"]
+
 
 class Event(models.Model):
     _inherit = ["event.event", "translatable.model", "mail.activity.mixin"]
@@ -39,6 +42,22 @@ class Event(models.Model):
         default=1000,
         help="This sets how much the barometer of the participant will be "
         "raised when a sponsorship is made for him.",
+    )
+    # Shown in the information list of the trip page (T3687)
+    seats_min = fields.Integer("Minimum participants", help="Shown on the trip page.")
+    website_language_ids = fields.Many2many(
+        "res.lang",
+        "event_event_website_lang_rel",
+        "event_id",
+        "lang_id",
+        string="Languages",
+        domain=[("code", "in", TRIP_LANGUAGES)],
+        help="Languages of the trip, shown on the trip page.",
+    )
+    registration_deadline = fields.Date(
+        "Registration closure",
+        help="Shown on the trip page. Registrations close automatically after "
+        "this date.",
     )
     registration_open = fields.Boolean(compute="_compute_registration_open")
     registration_closed = fields.Boolean(compute="_compute_registration_closed")
@@ -81,14 +100,18 @@ class Event(models.Model):
         for event in self:
             start_date = event.date_begin
             event.registration_open = (
-                event.stage_id == event_announced and datetime.now() < start_date
+                event.stage_id == event_announced
+                and datetime.now() < start_date
+                and not event._registration_deadline_passed()
             )
 
     def _compute_registration_closed(self):
         event_ended = self.env.ref("event.event_stage_done")
         for event in self:
             event.registration_closed = (
-                event.stage_id == event_ended or event.date_begin < datetime.now()
+                event.stage_id == event_ended
+                or event.date_begin < datetime.now()
+                or event._registration_deadline_passed()
             )
 
     def _compute_registration_not_started(self):
@@ -98,6 +121,14 @@ class Event(models.Model):
             event.registration_not_started = (
                 event.stage_id in (new, booked) and datetime.now() < event.date_begin
             )
+
+    def _registration_deadline_passed(self):
+        """Registrations stay open on the closure day itself."""
+        self.ensure_one()
+        return bool(
+            self.registration_deadline
+            and fields.Date.context_today(self) > self.registration_deadline
+        )
 
     def _compute_registration_full(self):
         for event in self:
@@ -154,3 +185,40 @@ class Event(models.Model):
             return self.feedback_survey_id.action_result_survey()
         else:
             raise UserError(_("There is no feedback survey to print"))
+
+    def _get_trip_price_ticket(self, on_date):
+        """The trip price ticket that applies on a date. A trip can have
+        several prices (e.g. a lower one for early registrations), each sold
+        between its ticket's registration start and end.
+        :param on_date: date
+        :return: event.event.ticket record, empty if no price applies
+        """
+        self.ensure_one()
+        trip_price = self.env.ref(
+            "website_event_compassion.product_template_trip_price"
+        )
+        tickets = self.event_ticket_ids.filtered(
+            lambda t: t.product_id.product_tmpl_id == trip_price
+        )
+        if len(tickets) > 1:
+            tickets = tickets.filtered(
+                lambda t: (
+                    self._local_date(t.start_sale_datetime)
+                    if t.start_sale_datetime
+                    else on_date
+                )
+                <= on_date
+                <= (
+                    self._local_date(t.end_sale_datetime)
+                    if t.end_sale_datetime
+                    else on_date
+                )
+            )
+        return tickets[:1]
+
+    def _local_date(self, value):
+        """Date of a stored (UTC) datetime in the event's time zone."""
+        self.ensure_one()
+        return fields.Datetime.context_timestamp(
+            self.with_context(tz=self.date_tz or "UTC"), value
+        ).date()

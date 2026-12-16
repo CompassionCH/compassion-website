@@ -125,6 +125,25 @@ class RecurringContract(models.Model):
         )
         return invoices.sorted("invoice_date")[:1]
 
+    def _my2_resume_payment_url(self):
+        """Payment page of a card signup its payer left before paying, until
+        the abandoned-signup revert cancels it; False otherwise."""
+        self.ensure_one()
+        # sudo keeps env.user: only the payer gets the link
+        contract = self.sudo()
+        if (
+            contract.state not in ("draft", "waiting")
+            or not contract.payment_mode_id.payment_provider_id
+            or contract.partner_id != self.env.user.partner_id
+        ):
+            return False
+        txs = contract.invoice_line_ids.move_id.transaction_ids
+        if any(t.state in ("done", "authorized", "pending") for t in txs):
+            return False
+        token = payment_utils.generate_access_token(contract.id, contract.partner_id.id)
+        query = urlencode({"sponsorship_id": contract.id, "access_token": token})
+        return f"/my2/new-sponsorship/payment?{query}"
+
     def _my2_failed_first_payment(self):
         """Whether the last attempt to pay the first invoice of a digital
         signup failed, so the sponsor still has to pay it.
@@ -524,12 +543,12 @@ class RecurringContract(models.Model):
                     self.id,
                     exc_info=True,
                 )
-            child.write(
-                {
-                    "website_reservation_date": False,
-                    "website_reservation_id": False,
-                }
-            )
+            vals = {"website_reservation_date": False, "website_reservation_id": False}
+            # child_sponsored() unpublished it at signup: back on the website,
+            # unless GMC refused the hold change (no hold = no longer ours)
+            if child.state in child._available_states() and child.hold_id:
+                vals["is_published"] = True
+            child.write(vals)
 
     # The sponsor gets the escalation delay to fix their card between the
     # first email and the final one. A fix-it email younger than the

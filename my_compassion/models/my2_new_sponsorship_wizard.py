@@ -192,7 +192,9 @@ class NewSponsorshipWizard(models.TransientModel):
         update_field("firstname", "firstname")
         update_field("birthdate", "birthdate")
         update_field("email", "email")
-        update_field("phone", "phone")
+        if "phone" in post:
+            website = self.env["website"].get_current_website()
+            values["phone"] = website._my2_international_phone(post["phone"])
         update_field("street", "street")
         update_field("street_number", "street_number")
         update_field("zip", "zip")
@@ -255,6 +257,8 @@ class NewSponsorshipWizard(models.TransientModel):
             "city": self.city,
             "country_id": self.country.id,
             "spoken_lang_ids": [(4, lang.id) for lang in self.spoken_languages],
+            # The page language; else an ir.default (Nordic: en_US) would win
+            "lang": self.env.lang,
         }
         if self.details_deferred and not (self.firstname or self.lastname):
             # A nameless partner cannot exist: partner_firstname's _check_name

@@ -45,6 +45,18 @@ class Website(models.Model):
         help="Company name in the footer copyright line for the current "
         "language. Falls back to the company's name when not set.",
     )
+    footer_contact_url = fields.Char(
+        "Footer Contact URL",
+        translate=True,
+        help="Target of the Contact link in the website footer. Falls back to "
+        "the website's own contact page.",
+    )
+    footer_main_site_url = fields.Char(
+        "Footer Main Website URL",
+        translate=True,
+        help="Link to the main website in the footer, e.g. https://compassion.se. "
+        "Hidden when empty.",
+    )
     footer_company_ids = fields.Boolean(
         "Show Company IDs in Footer",
         help="Show the tax and registration numbers of the company (NIP and "

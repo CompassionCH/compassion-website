@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="view_sponsorship_contract_form_my2" model="ir.ui.view">
+    <field name="name">recurring.contract.form.my2</field>
+    <field name="model">recurring.contract</field>
+    <field
+      name="inherit_id"
+      ref="sponsorship_compassion.view_sponsorship_contract_form_compassion"
+    />
+    <field name="arch" type="xml">
+      <field name="origin_id" position="after">
+        <field name="my2_signup" invisible="not my2_signup" />
+      </field>
+    </field>
+  </record>
+
+  <record id="view_recurring_contract_filter_my2" model="ir.ui.view">
+    <field name="name">recurring.contract.search.my2</field>
+    <field name="model">recurring.contract</field>
+    <field
+      name="inherit_id"
+      ref="sponsorship_compassion.view_recurring_contract_filter_graph"
+    />
+    <field name="arch" type="xml">
+      <filter name="type_write_pray" position="after">
+        <filter
+          string="MyCompassion Signup"
+          name="my2_signup"
+          domain="[('my2_signup', '=', True)]"
+        />
+      </filter>
+    </field>
+  </record>
+</odoo>

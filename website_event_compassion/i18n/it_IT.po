@@ -1,19 +1,19 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* website_event_compassion
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-16 19:15+0000\n"
-"PO-Revision-Date: 2026-10-16 19:15+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Language: it_IT\n"
+"Project-Id-Version: Compassion Odoo 18\n"
+"Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: POEditor.com\n"
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "%(min)s to %(max)s"
+msgstr "da %(min)s a %(max)s"
 
 #. module: website_event_compassion
 #. odoo-python
@@ -104,6 +104,17 @@ msgstr ""
 "come appare sul passaporto. </small>"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid ""
+"<small id=\"pictureHelpBlock\" class=\"form-text text-muted\">\n"
+"                      At least 1200 px on the long side and 800 px on the short side, landscape or portrait. The long side can be at most twice the short side.\n"
+"                    </small>"
+msgstr ""
+"<small id=\"pictureHelpBlock\" class=\"form-text text-muted\">\n"
+"                      Almeno 1200 px sul lato lungo e 800 px sul lato corto, verticale o orizzontale. Il lato lungo può essere al massimo il doppio di quello corto.\n"
+"                    </small>"
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.my_event_details
 msgid "<span class=\"me-2\">Fundraising</span>"
 msgstr "<span class=\"me-2\">Raccolta fondi</span>"
@@ -112,6 +123,11 @@ msgstr "<span class=\"me-2\">Raccolta fondi</span>"
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_barometer_amount
 msgid "<span class=\"mx-1\">/</span>"
 msgstr "<span class=\"mx-1\">/</span>"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
+msgid "<span class=\"o_event_info_label\">Date</span>"
+msgstr "<span class=\"o_event_info_label\">Data</span>"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
@@ -225,26 +241,6 @@ msgstr ""
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
-"<span class=\"s_website_form_label_content\">\n"
-"                                            Share room with (other participant name)\n"
-"                                        </span>"
-msgstr ""
-"<span class=\"s_website_form_label_content\"> Condivido la camera con (nome "
-"dell'altro partecipante) </span>"
-
-#. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
-msgid ""
-"<span class=\"s_website_form_label_content\">\n"
-"                          I want a single room (extra fee)\n"
-"                      </span>"
-msgstr ""
-"<span class=\"s_website_form_label_content\"> Desidero una camera singola "
-"(supplemento) </span>"
-
-#. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
-msgid ""
 "<span class=\"s_website_form_label_content\">Birthdate</span>\n"
 "                    <span class=\"s_website_form_mark\">*</span>"
 msgstr ""
@@ -283,11 +279,11 @@ msgstr "<span class=\"s_website_form_label_content\">Evento</span>"
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
-"<span class=\"s_website_form_label_content\">Firstname</span>\n"
+"<span class=\"s_website_form_label_content\">First name</span>\n"
 "                    <span class=\"s_website_form_mark\">*</span>"
 msgstr ""
 "<span class=\"s_website_form_label_content\">Nome</span>\n"
-"                                    <span class=\"s_website_form_mark\"> *</span>"
+"                    <span class=\"s_website_form_mark\">*</span>"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
@@ -298,12 +294,19 @@ msgstr ""
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "<span class=\"s_website_form_label_content\">I want a single room</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Desidero una camera "
+"singola</span>"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
-"<span class=\"s_website_form_label_content\">Lastname</span>\n"
+"<span class=\"s_website_form_label_content\">Last name</span>\n"
 "                    <span class=\"s_website_form_mark\">*</span>"
 msgstr ""
 "<span class=\"s_website_form_label_content\">Cognome</span>\n"
-"                                    <span class=\"s_website_form_mark\"> *</span>"
+"                    <span class=\"s_website_form_mark\">*</span>"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
@@ -368,6 +371,13 @@ msgstr ""
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "<span class=\"s_website_form_label_content\">Share room with</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Condividere la camera "
+"con</span>"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
 "<span class=\"s_website_form_label_content\">Street</span>\n"
 "                    <span class=\"s_website_form_mark\">*</span>"
@@ -377,13 +387,12 @@ msgstr ""
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
-msgid "<span class=\"s_website_form_label_content\">Title</span>"
-msgstr "<span class=\"s_website_form_label_content\">Titolo</span>"
-
-#. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
-msgid "<span class=\"s_website_form_mark\">*</span>"
-msgstr "<span class=\"s_website_form_mark\">*</span>"
+msgid ""
+"<span class=\"s_website_form_label_content\">Title</span>\n"
+"                    <span class=\"s_website_form_mark\">*</span>"
+msgstr ""
+"<span class=\"s_website_form_label_content\">Titolo</span>\n"
+"                    <span class=\"s_website_form_mark\">*</span>"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.participant_page
@@ -415,6 +424,11 @@ msgstr "È stata creata un'iscrizione"
 msgid "A task can be done only once per registration."
 msgstr ""
 "Un'attività può essere eseguita solo una volta per ogni registrazione."
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "About you"
+msgstr "I tuoi dati"
 
 #. module: website_event_compassion
 #: model:ir.actions.server,name:website_event_compassion.event_registration_all_attended_action
@@ -466,6 +480,21 @@ msgstr "Icona tipo di attività"
 #: model:ir.model.fields.selection,name:website_event_compassion.selection__event_type_mail__interval_type__after_stage
 msgid "After stage"
 msgstr "Dopo la fase"
+
+#. module: website_event_compassion
+#: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__criminal_record_extract_agreed
+msgid "Agreed to provide a criminal record extract"
+msgstr "Consenso: presentare un estratto del casellario giudiziario"
+
+#. module: website_event_compassion
+#: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__fundraising_effort_agreed
+msgid "Agreed to the fundraising effort"
+msgstr "Consenso: raccolta fondi"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_event_registration_form
+msgid "Agreements on the registration form"
+msgstr "Consensi nel modulo di iscrizione"
 
 #. module: website_event_compassion
 #: model:mail.message.subtype,name:website_event_compassion.mt_event_s_registration
@@ -536,6 +565,17 @@ msgid "Banner image"
 msgstr "Immagine del banner"
 
 #. module: website_event_compassion
+#: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_intro
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
+msgid "Banner text"
+msgstr "Testo del banner"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "Before you register"
+msgstr "Prima di iscriverti"
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__birth_name
 msgid "Birth Name"
 msgstr "Cognome di nascita"
@@ -583,6 +623,12 @@ msgid ""
 msgstr ""
 "Scegli un modello per compilare automaticamente biglietti, comunicazioni, "
 "descrizioni e altri campi."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Choose…"
+msgstr "Scegli…"
 
 #. module: website_event_compassion
 #. odoo-javascript
@@ -718,7 +764,6 @@ msgid "Custom amount"
 msgstr "Importo personalizzato"
 
 #. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.my_event_details
 msgid "Date"
 msgstr "Data"
@@ -756,6 +801,12 @@ msgid "Departure"
 msgstr "Partenza"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "Deposit"
+msgstr "Acconto"
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_trip_type__description
 msgid "Description"
 msgstr "Descrizione"
@@ -773,6 +824,7 @@ msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_participants_list
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_call_to_action
 msgid "Donate"
 msgstr "Donare"
@@ -1076,11 +1128,23 @@ msgid "Friend"
 msgstr "Amico"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "From %(min)s"
+msgstr "Da %(min)s"
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion_open_wizard__fundraising
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.view_event_event_wordpress
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.view_event_registration_form
 msgid "Fundraising"
 msgstr "Raccolta fondi"
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "Fundraising goal"
+msgstr "Obiettivo di raccolta fondi"
 
 #. module: website_event_compassion
 #. odoo-javascript
@@ -1129,17 +1193,34 @@ msgstr "Marito"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "I accept the"
+msgstr "Accetto i"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid ""
-"I accept the legal terms, the privacy policy &amp; conditions of this "
-"website."
+"I understand that I will need to provide a criminal record extract for child"
+" protection purposes. <span class=\"s_website_form_mark\">*</span>"
 msgstr ""
-"Accetto le condizioni legali, l'informativa sulla privacy &amp; le "
-"condizioni d'uso di questo sito."
+"Sono consapevole che, per partecipare al viaggio, dovrò presentare un "
+"estratto del casellario giudiziario per motivi legati alla tutela dei "
+"minori. <span class=\"s_website_form_mark\">*</span>"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_donation
 msgid "I want to contribute with a donation"
 msgstr "Voglio contribuire con una donazione"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid ""
+"I will give my best to raise funds but understand my participation does not "
+"depend on me reaching the fundraising goal. <span "
+"class=\"s_website_form_mark\">*</span>"
+msgstr ""
+"Farò del mio meglio per raccogliere fondi, ma sono consapevole che la mia "
+"partecipazione non dipende dal raggiungimento dell’obiettivo di raccolta "
+"fondi. <span class=\"s_website_form_mark\">*</span>"
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion_open_wizard__id
@@ -1235,6 +1316,12 @@ msgid "Information for the trip"
 msgstr "Informazioni per il viaggio"
 
 #. module: website_event_compassion
+#: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_side_info
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
+msgid "Information list"
+msgstr "Elenco di informazioni"
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__invoice_count
 msgid "Invoice Count"
 msgstr "Numero di fatture"
@@ -1256,6 +1343,12 @@ msgid "Is Stage Complete"
 msgstr "La fase è completa"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
+msgid "It takes about 10 minutes. Have your passport at hand."
+msgstr ""
+"Ci vogliono circa 10 minuti. Tieni a portata di mano il tuo passaporto."
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__partner_function
 msgid "Job"
 msgstr "Lavoro"
@@ -1274,7 +1367,10 @@ msgstr ""
 "di Gesù!"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
 #: model:ir.model,name:website_event_compassion.model_res_lang
+#: model:ir.model.fields,field_description:website_event_compassion.field_event_event__website_language_ids
 msgid "Languages"
 msgstr "Lingue"
 
@@ -1282,6 +1378,11 @@ msgstr "Lingue"
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__partner_spoken_lang_ids
 msgid "Languages I can read"
 msgstr "Lingue che so leggere"
+
+#. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_event_event__website_language_ids
+msgid "Languages of the trip, shown on the trip page."
+msgstr "Lingue del viaggio, mostrate sulla pagina del viaggio."
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion_open_wizard__write_uid
@@ -1325,6 +1426,13 @@ msgid "Main language"
 msgstr "Lingua principale"
 
 #. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_crm_event_compassion__website_description
+msgid "Main text of the event page, shown next to the information list."
+msgstr ""
+"Testo principale della pagina dell'evento, mostrato accanto all'elenco di "
+"informazioni."
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__match_create
 msgid "Match Create"
 msgstr "Creazione corrispondenza"
@@ -1359,6 +1467,11 @@ msgstr "Errore di consegna del messaggio"
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_type__message_ids
 msgid "Messages"
 msgstr "Messaggi"
+
+#. module: website_event_compassion
+#: model:ir.model.fields,field_description:website_event_compassion.field_event_event__seats_min
+msgid "Minimum participants"
+msgstr "Numero minimo di partecipanti"
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion_open_wizard__seats_min
@@ -1422,9 +1535,20 @@ msgid "Name"
 msgstr "Nome"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "Name of another participant"
+msgstr "Nome di un'altra persona partecipante"
+
+#. module: website_event_compassion
 #: model:mail.message.subtype,description:website_event_compassion.mt_event_s_registration
 msgid "New registration"
 msgstr "Nuova iscrizione"
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_registration.py:0
+msgid "New registration: %(name)s"
+msgstr "Nuova iscrizione: %(name)s"
 
 #. module: website_event_compassion
 #: model:mail.message.subtype,name:website_event_compassion.mt_type_s_event_s_registration
@@ -1481,9 +1605,41 @@ msgid "Number of messages with delivery error"
 msgstr "Numero di messaggi con errore di consegna"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "Number of participants"
+msgstr "Numero di partecipanti"
+
+#. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__odoo_event_id
 msgid "Odoo Event"
 msgstr "Evento Odoo"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
+msgid ""
+"One line per item, as \"Label: value\", for instance\n"
+"            \"Flights: Not included\". Date, number of participants, languages,\n"
+"            registration closure, travel costs, fundraising goal and deposit\n"
+"            are added automatically; only type other lines here."
+msgstr ""
+"Una riga per voce, nel formato \"Etichetta: valore\", ad esempio \"Voli: Non"
+" inclusi\". Data, numero di partecipanti, lingue, chiusura delle iscrizioni,"
+" costi di viaggio, obiettivo di raccolta fondi e acconto vengono aggiunti "
+"automaticamente; inserire qui solo le altre righe."
+
+#. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_crm_event_compassion__website_side_info
+msgid ""
+"One line per item, as 'Label: value', for instance 'Flights: Not included'. "
+"On trip pages these lines follow the ones added automatically (date, number "
+"of participants, languages, registration closure, travel costs, fundraising "
+"goal and deposit)."
+msgstr ""
+"Una riga per voce, nel formato 'Etichetta: valore', ad esempio 'Voli: Non "
+"inclusi'. Nelle pagine dei viaggi queste righe seguono quelle aggiunte "
+"automaticamente (data, numero di partecipanti, lingue, chiusura delle "
+"iscrizioni, costi di viaggio, obiettivo di raccolta fondi e acconto)."
 
 #. module: website_event_compassion
 #: model:ir.model,name:website_event_compassion.model_crm_event_compassion_open_wizard
@@ -1507,6 +1663,11 @@ msgid "Other"
 msgstr "Altro"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_participants_list
+msgid "Our participants"
+msgstr "I nostri partecipanti"
+
+#. module: website_event_compassion
 #. odoo-javascript
 #: code:addons/website_event_compassion/static/src/js/registration_form_snippet.esm.js:0
 msgid "Outbound"
@@ -1516,6 +1677,12 @@ msgstr "In uscita"
 #: model:ir.model.fields.selection,name:website_event_compassion.selection__event_flight__flight_type__outbound
 msgid "Outbound flight"
 msgstr "Volo in uscita"
+
+#. module: website_event_compassion
+#: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_description
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
+msgid "Page text"
+msgstr "Testo della pagina"
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_flight__registration_id
@@ -1533,7 +1700,6 @@ msgid "Participant can set his raising objective"
 msgstr "Il partecipante può definire il proprio obiettivo di raccolta"
 
 #. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_participants_list
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
 msgid "Participants"
 msgstr "Partecipanti"
@@ -1598,9 +1764,39 @@ msgid "Phone"
 msgstr "Telefono"
 
 #. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please add a picture."
+msgstr "Aggiungi una foto."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please choose an option."
+msgstr "Scegli un'opzione."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please enter a valid email address."
+msgstr "Inserisci un indirizzo e-mail valido."
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_donation
 msgid "Please enter an amount."
 msgstr "Inserisci un importo."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please fill in this field."
+msgstr "Compila questo campo."
+
+#. module: website_event_compassion
+#. odoo-javascript
+#: code:addons/website_event_compassion/static/src/js/registration_form_errors.esm.js:0
+msgid "Please tick this box."
+msgstr "Spunta questa casella."
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__portal_signup_url
@@ -1753,6 +1949,13 @@ msgid "Registration Template"
 msgstr "Modello d'iscrizione"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+#: model:ir.model.fields,field_description:website_event_compassion.field_event_event__registration_deadline
+msgid "Registration closure"
+msgstr "Chiusura delle iscrizioni"
+
+#. module: website_event_compassion
 #: model:mail.message.subtype,name:website_event_compassion.mt_registration_create
 msgid "Registration created"
 msgstr "Iscrizione creata"
@@ -1803,6 +2006,12 @@ msgstr "Iscrizioni terminate"
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
 msgid "Registrations are closed."
 msgstr "Le iscrizioni sono chiuse."
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/controllers/website_form.py:0
+msgid "Registrations for this event are closed."
+msgstr "Le iscrizioni per questo evento sono chiuse."
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
@@ -1898,14 +2107,27 @@ msgid "Share"
 msgstr "Condividi"
 
 #. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_crm_event_compassion__website_intro
+msgid "Short introduction shown in the banner, under the event dates."
+msgstr "Breve introduzione mostrata nel banner, sotto le date dell'evento."
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_donation
 msgid "Show your support to"
 msgstr "Mostra il tuo sostegno a"
 
 #. module: website_event_compassion
-#: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_side_info
-msgid "Side info"
-msgstr "Informazioni laterali"
+#: model:ir.model.fields,help:website_event_compassion.field_event_event__seats_min
+msgid "Shown on the trip page."
+msgstr "Mostrato sulla pagina del viaggio."
+
+#. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_event_event__registration_deadline
+msgid ""
+"Shown on the trip page. Registrations close automatically after this date."
+msgstr ""
+"Mostrata sulla pagina del viaggio. Le iscrizioni si chiudono automaticamente"
+" dopo questa data."
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__single_room
@@ -1974,6 +2196,11 @@ msgstr "Conversione del sostegno in donazione"
 #: model:event.type,name:website_event_compassion.event_type_sport
 msgid "Sport"
 msgstr "Sport"
+
+#. module: website_event_compassion
+#: model:event.registration.stage,name:website_event_compassion.stage_all_staff
+msgid "Staff"
+msgstr "Personale"
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_mail__stage_id
@@ -2067,6 +2294,11 @@ msgid "Template"
 msgstr "Modello"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
+msgid "Texts of the event page. Fill them in every language of the website."
+msgstr "Testi della pagina dell'evento. Compilarli in ogni lingua del sito."
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.form_success_ir_ui_view
 msgid "Thank You!"
 msgstr "Grazie!"
@@ -2081,6 +2313,27 @@ msgstr "Grazie! Il tuo dono aiuta a liberare i bambini dalla povertà!"
 #: model:ir.model.fields,help:website_event_compassion.field_event_registration__website_url
 msgid "The full URL to access the document through the website."
 msgstr "L'URL completo per accedere al documento attraverso il Sito Web"
+
+#. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_event_registration__fundraising_effort_agreed
+msgid ""
+"The participant ticked on the registration form that they will do their best"
+" to raise funds, knowing that taking part does not depend on reaching the "
+"fundraising goal."
+msgstr ""
+"La persona partecipante ha confermato nel modulo di iscrizione che farà del "
+"suo meglio per raccogliere fondi, sapendo che la partecipazione non dipende "
+"dal raggiungimento dell'obiettivo."
+
+#. module: website_event_compassion
+#: model:ir.model.fields,help:website_event_compassion.field_event_registration__criminal_record_extract_agreed
+msgid ""
+"The participant ticked on the registration form that they will provide a "
+"criminal record extract for child protection purposes."
+msgstr ""
+"La persona partecipante ha confermato nel modulo di iscrizione che "
+"presenterà un estratto del casellario giudiziario per motivi di tutela dei "
+"minori."
 
 #. module: website_event_compassion
 #: model:ir.model.fields,help:website_event_compassion.field_event_registration__single_room
@@ -2164,6 +2417,12 @@ msgid "Title"
 msgstr "Titolo"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "Travel cost"
+msgstr "Costi di viaggio"
+
+#. module: website_event_compassion
 #: model:product.template,name:website_event_compassion.product_template_trip_price
 msgid "Travel costs"
 msgstr "Costi di viaggio"
@@ -2176,7 +2435,7 @@ msgstr "Attivazione"
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_mail__interval_type
 msgid "Trigger "
-msgstr "Attivatore"
+msgstr "Attivatore "
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__trip_invoice_id
@@ -2247,6 +2506,12 @@ msgid "Unconfirmed"
 msgstr "Non confermato"
 
 #. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "Up to %(max)s"
+msgstr "Fino a %(max)s"
+
+#. module: website_event_compassion
 #: model:ir.model.fields,help:website_event_compassion.field_event_registration_stage__sequence
 msgid "Used to order stages. Lower is better."
 msgstr "Usato per ordinare le fasi. Il valore più basso viene prima."
@@ -2293,23 +2558,14 @@ msgstr "Ti risponderemo al più presto."
 #: model:ir.model,name:website_event_compassion.model_website
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_id
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_registration__website_id
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.view_muskathlon_event_website
 msgid "Website"
 msgstr "Sito Web"
-
-#. module: website_event_compassion
-#: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_description
-msgid "Website Description"
-msgstr "Descrizione per il sito web"
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_image
 msgid "Website Image"
 msgstr "Immagine del sito web"
-
-#. module: website_event_compassion
-#: model:ir.model.fields,field_description:website_event_compassion.field_crm_event_compassion__website_intro
-msgid "Website Intro"
-msgstr "Introduzione al sito web"
 
 #. module: website_event_compassion
 #: model:ir.model.fields,field_description:website_event_compassion.field_event_type__website_message_ids
@@ -2374,11 +2630,6 @@ msgstr "La tua"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
-msgid "Your coordinates"
-msgstr "Le tue coordinate"
-
-#. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
 msgid "Your public profile"
 msgstr "Il tuo profilo pubblico"
 
@@ -2418,11 +2669,6 @@ msgstr ""
 "                            di"
 
 #. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
-msgid "bg-100"
-msgstr "bg-100"
-
-#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.participant_page
 msgid "bg-100 shadow-sm h-100"
 msgstr "bg-100 shadow-sm h-100"
@@ -2434,9 +2680,9 @@ msgid "breadcrumb"
 msgstr "breadcrumb"
 
 #. module: website_event_compassion
-#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_page
-msgid "fw-bold text-uppercase mb-2"
-msgstr "fw-bold text-uppercase mb-2"
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "extra)"
+msgstr "in più)"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.form_success_ir_ui_view
@@ -2444,9 +2690,31 @@ msgid "has been sent <b>successfully</b>"
 msgstr "è stata inviata <b>con successo</b>"
 
 #. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "legal terms, the privacy policy &amp; conditions"
+msgstr "termini legali, la politica sulla privacy e le condizioni"
+
+#. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.form_success_ir_ui_view
 msgid "message"
 msgstr "richiesta"
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "non-refundable"
+msgstr "non rimborsabile"
+
+#. module: website_event_compassion
+#: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
+msgid "of this website. <span class=\"s_website_form_mark\">*</span>"
+msgstr "di questo sito. <span class=\"s_website_form_mark\">*</span>"
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "per participant"
+msgstr "a persona"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.event_registration_form
@@ -2457,6 +2725,12 @@ msgstr "Registrazione"
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.my_event_details
 msgid "shadow-sm h-100"
 msgstr "shadow-sm h-100"
+
+#. module: website_event_compassion
+#. odoo-python
+#: code:addons/website_event_compassion/models/event_compassion.py:0
+msgid "until %(date)s, then %(price)s"
+msgstr "fino al %(date)s, poi %(price)s"
 
 #. module: website_event_compassion
 #: model_terms:ir.ui.view,arch_db:website_event_compassion.participant_page
