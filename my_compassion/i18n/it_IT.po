@@ -961,6 +961,7 @@ msgstr "Quasi fatto"
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_user_details
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_form
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_login_prompt
 msgid "Already have an account?"
 msgstr "Hai già un account?"
 
@@ -1001,6 +1002,12 @@ msgstr "Limiti annuali per i regali"
 #: model_terms:ir.ui.view,arch_db:my_compassion.view_my2_compassion_event_banner_form
 msgid "Appearance"
 msgstr "Aspetto"
+
+#. module: my_compassion
+#. odoo-javascript
+#: code:addons/my_compassion/static/src/js/my2_new_sponsorship_wizard.js:0
+msgid "Are you sure you want to sponsor %s?"
+msgstr "Vuoi davvero sostenere %s?"
 
 #. module: my_compassion
 #. odoo-javascript
@@ -1805,6 +1812,11 @@ msgid ""
 msgstr ""
 "Scarica\n"
 "                                <i class=\"icon-download01 ms-auto\"/>"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+msgid "Download photo"
+msgstr "Scarica la foto"
 
 #. module: my_compassion
 #. odoo-javascript
@@ -2769,6 +2781,7 @@ msgstr "Località"
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_user_details
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_form
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_login_prompt
 msgid "Log in"
 msgstr "Accedi"
 
@@ -3170,6 +3183,11 @@ msgid "Next"
 msgstr "Avanti"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_payment_method
+msgid "No"
+msgstr "No"
+
+#. module: my_compassion
 #. odoo-python
 #: code:addons/my_compassion/models/compassion_child.py:0
 msgid "No child found for the given search parameters."
@@ -3177,8 +3195,8 @@ msgstr "Nessun bambino trovato con i parametri di ricerca specificati."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
-msgid "No correspondences"
-msgstr "Nessuna corrispondenza"
+msgid "No letter received yet"
+msgstr "Nessuna lettera ricevuta finora"
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_donations_history_content
@@ -3393,11 +3411,6 @@ msgid ""
 "Pay the first month to start your\n"
 "                sponsorship of"
 msgstr "Paga il primo mese per iniziare il tuo sostegno a"
-
-#. module: my_compassion
-#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_fast_checkout
-msgid "Pay with"
-msgstr "Paga con"
 
 #. module: my_compassion
 #: model:ir.model.fields,field_description:my_compassion.field_new_sponsorship_wizard__payment_method
@@ -4393,11 +4406,11 @@ msgstr "Pagine di destinazione"
 #. module: my_compassion
 #: model:ir.model.fields,help:my_compassion.field_website__sponsor_child_url
 msgid ""
-"Target of the 'start a sponsorship' link shown to users without "
-"sponsorships. Defaults to /my2/children when empty."
+"Where 'See more children' sends people when the child they chose was taken,"
+" e.g. the country's own website. Empty: MyCompassion's own list of children."
 msgstr ""
-"Destinazione del link “avvia un sostegno” mostrato agli utenti senza "
-"sostegni. Se vuoto, usa /my2/children."
+"Dove porta «Vedi altri bambini» quando il bambino scelto è già stato preso, ad es. "
+"il sito web del paese. Vuoto: l'elenco dei bambini di MyCompassion."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
@@ -5207,6 +5220,11 @@ msgid "What does the extra go to?"
 msgstr "A cosa serve l'importo aggiuntivo?"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid "What is my reference?"
+msgstr "Che cos'è il mio riferimento?"
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 msgid "Which describes you?"
 msgstr "Cosa ti descrive meglio?"
@@ -5327,6 +5345,11 @@ msgstr "Write&amp;Pray ·"
 #: code:addons/my_compassion/controllers/my2_children.py:0
 msgid "Wrote you a letter"
 msgstr "Ti ha scritto una lettera"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_payment_method
+msgid "Yes"
+msgstr "Sì"
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_add_a_gift_page
@@ -5512,6 +5535,13 @@ msgstr "Il pagamento non è andato a buon fine. Riprova o usa un'altra carta."
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_gift_package_page
 msgid "Your receipt goes to"
 msgstr "La ricevuta sarà inviata a"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid ""
+"Your reference number helps us identify you and your sponsorship when you\n"
+"                          contact our sponsor service. Please keep it at hand when you contact us."
+msgstr "Il tuo numero di riferimento ci aiuta a identificare te e il tuo sostegno quando contatti il nostro servizio sostenitori. Tienilo a portata di mano quando ci contatti."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_description
@@ -5769,3 +5799,64 @@ msgstr ""
 "Prima chi aspetta da più tempo: i bambini che aspettano da più tempo vengono"
 " per primi. Mescola i paesi: prima il bambino di ogni paese che aspetta da "
 "più tempo, poi il secondo di ogni paese, e così via."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "I am writing in"
+msgstr "Scrivo in"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Choose a language"
+msgstr "Seleziona una lingua"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Craft or colouring sheet"
+msgstr "Lavoretto o disegno da colorare"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Add a sheet (optional)"
+msgstr "Aggiungi un foglio (facoltativo)"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "Choose a craft or colouring sheet"
+msgstr "Scegli un lavoretto o un disegno da colorare"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "It is printed as an extra page after your letter."
+msgstr "Viene stampato come pagina aggiuntiva dopo la tua lettera."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
+msgid "No sheet"
+msgstr "Nessun foglio"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
+msgid "Complete payment"
+msgstr "Completa il pagamento"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.child_unavailable_page
+msgid ""
+"Someone else has just decided to sponsor this child. But don't leave just yet,\n"
+"                                    other children are waiting for life-changing support. Would you like to sponsor\n"
+"                                    one of these children?"
+msgstr "Qualcun altro ha appena deciso di sostenere questo bambino. Ma non andare via: altri bambini stanno ancora aspettando un sostegno che cambierà la loro vita. Vuoi sostenere uno di questi bambini?"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/my2_auth_signup.py:0
+msgid "Check your email to activate your account!"
+msgstr "Controlla la tua e-mail per attivare il tuo account!"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/controllers/my2_auth_signup.py:0
+msgid "We couldn't create an account with the details you entered. Please contact us if you need help."
+msgstr "Non siamo riusciti a creare un account con i dati che hai inserito. Contattaci se hai bisogno di aiuto."

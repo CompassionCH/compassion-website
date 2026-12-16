@@ -901,6 +901,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_user_details
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_form
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_login_prompt
 msgid "Already have an account?"
 msgstr "Masz już konto?"
 
@@ -1745,6 +1746,11 @@ msgstr ""
 "                                <i class=\"icon-download01 ms-auto\"/>"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+msgid "Download photo"
+msgstr "Pobierz zdjęcie"
+
+#. module: my_compassion
 #. odoo-javascript
 #: code:addons/my_compassion/static/src/js/my2_new_letter.js:0
 msgid "Draft saved!"
@@ -2191,7 +2197,7 @@ msgstr ""
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_page
 msgid "He writes back by name, which is why we ask next."
-msgstr ""
+msgstr "Odpisze Ci, zwracając się do Ciebie po imieniu, dlatego teraz o nie pytamy."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.product_template_form_view
@@ -2704,6 +2710,7 @@ msgstr "Miejscowość"
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_user_details
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_signup_form
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_login_prompt
 msgid "Log in"
 msgstr "Zaloguj się"
 
@@ -3113,8 +3120,8 @@ msgstr "Nie znaleziono dziecka według podanych kryteriów wyszukiwania."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
-msgid "No correspondences"
-msgstr "Brak korespondencji"
+msgid "No letter received yet"
+msgstr "Brak otrzymanych listów"
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_donations_history_content
@@ -3329,11 +3336,6 @@ msgid ""
 msgstr ""
 "Zapłać za pierwszy miesiąc i rozpocznij\n"
 "                patronat. Dziecko:"
-
-#. module: my_compassion
-#: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_fast_checkout
-msgid "Pay with"
-msgstr ""
 
 #. module: my_compassion
 #: model:ir.model.fields,field_description:my_compassion.field_new_sponsorship_wizard__payment_method
@@ -3970,7 +3972,7 @@ msgstr "Ta przeglądarka nie obsługuje udostępniania. Udostępnij list ręczni
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_page
 msgid "She writes back by name, which is why we ask next."
-msgstr ""
+msgstr "Odpisze Ci, zwracając się do Ciebie po imieniu, dlatego teraz o nie pytamy."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.product_template_form_view
@@ -4314,15 +4316,6 @@ msgstr "Tagi kontaktów docelowych"
 #: model_terms:ir.ui.view,arch_db:my_compassion.view_my2_compassion_event_banner_form
 msgid "Target Pages"
 msgstr "Strony docelowe"
-
-#. module: my_compassion
-#: model:ir.model.fields,help:my_compassion.field_website__sponsor_child_url
-msgid ""
-"Target of the 'start a sponsorship' link shown to users without "
-"sponsorships. Defaults to /my2/children when empty."
-msgstr ""
-"Cel linku „rozpocznij patronat” pokazywanego użytkownikom bez patronatów. "
-"Gdy pole jest puste, używane jest /my2/children."
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_letter_page
@@ -5116,6 +5109,11 @@ msgid "What does the extra go to?"
 msgstr ""
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid "What is my reference?"
+msgstr "Czym jest mój numer?"
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_wizard_wap_fast_checkout
 msgid "Which describes you?"
 msgstr ""
@@ -5416,6 +5414,13 @@ msgid "Your receipt goes to"
 msgstr "Potwierdzenie wyślemy na adres"
 
 #. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_user_settings_page
+msgid ""
+"Your reference number helps us identify you and your sponsorship when you\n"
+"                          contact our sponsor service. Please keep it at hand when you contact us."
+msgstr "Twój numer referencyjny pomaga nam rozpoznać Ciebie i wspierane przez Ciebie dziecko, gdy kontaktujesz się z naszym biurem obsługi. Miej go pod ręką, gdy się z nami kontaktujesz."
+
+#. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_description
 msgid ""
 "You’ll receive an email with everything you need to start the Write&amp;Pray"
@@ -5529,7 +5534,7 @@ msgstr "zastosowane filtry"
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_new_sponsorship_thank_you_page
 msgid "is expecting your letter"
-msgstr ""
+msgstr "czeka na Twój list"
 
 #. module: my_compassion
 #: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
@@ -5667,3 +5672,17 @@ msgstr ""
 "czekające najpierw: najpierw dzieci, które czekają najdłużej. Mieszaj kraje:"
 " najpierw najdłużej czekające dziecko z każdego kraju, potem drugie z "
 "każdego kraju i tak dalej."
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_child_timeline_page
+#: model_terms:ir.ui.view,arch_db:my_compassion.my2_children_card_component
+msgid "Complete payment"
+msgstr "Dokończ płatność"
+
+#. module: my_compassion
+#: model_terms:ir.ui.view,arch_db:my_compassion.child_unavailable_page
+msgid ""
+"Someone else has just decided to sponsor this child. But don't leave just yet,\n"
+"                                    other children are waiting for life-changing support. Would you like to sponsor\n"
+"                                    one of these children?"
+msgstr "Ktoś inny właśnie objął patronatem to dziecko. Ale nie odchodź jeszcze – inne dzieci czekają na wsparcie, które odmieni ich życie. Czy chcesz objąć patronatem jedno z tych dzieci?"
