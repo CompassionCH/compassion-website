@@ -4,17 +4,18 @@
   <template id="event_participants_list" name="Event participants list">
     <div id="compassion_event_participants">
       <t t-if="event.registration_ids.filtered('website_published')">
-        <h1 class="text-uppercase text-center">Participants</h1>
+        <h2 class="o_event_section_title">Our participants</h2>
+        <div class="o_event_bar" />
       </t>
       <t t-else="">
         <h3 class="text-center">This event has no participant yet.</h3>
       </t>
-      <div class="row mt-2">
+      <div class="row o_event_participants_grid">
         <t
           t-foreach="event.registration_ids.filtered('website_published')"
           t-as="registration"
         >
-          <div class="col-12 col-sm-6 col-xl-4 mb-4">
+          <div class="col-6 col-lg-3">
             <div class="card">
               <t
                 t-set="ambassador_picture"
@@ -52,12 +53,17 @@
                     <t t-set="barometer_amount_class">amount_raised</t>
                   </t>
                 </div>
-                <a
-                  t-att-href="registration.website_url"
-                  class="btn btn-primary w-100 name details"
-                >
-                                    View profile
-                                </a>
+                <div class="o_event_participant_actions">
+                  <a
+                    t-att-href="'%s#event_donation_form' % registration.website_url"
+                    class="btn btn-primary w-100"
+                  >Donate<span class="visually-hidden">
+                      – <t t-esc="registration.profile_name" /></span></a>
+                  <a
+                    t-att-href="registration.website_url"
+                    class="btn btn-outline-primary w-100 name details"
+                  >View profile</a>
+                </div>
               </div>
             </div>
           </div>
