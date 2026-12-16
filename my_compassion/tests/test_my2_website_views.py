@@ -37,8 +37,16 @@ class TestMy2WebsiteViews(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.my2_website = cls.env.ref("my_compassion.my2_website")
+        # The only language of the test websites: a page is not redirected to
+        # the address of another one.
+        english = cls.env.ref("base.lang_en")
+        cls.english_only = {
+            "default_lang_id": english.id,
+            "language_ids": [(6, 0, english.ids)],
+        }
         cls.website = cls.env["website"].create(
             {
+                **cls.english_only,
                 "name": "Second MyCompassion",
                 "domain": cls.base_url(),
                 "is_my_compassion": True,
@@ -127,8 +135,8 @@ class TestMy2WebsiteViews(HttpCase):
         migration_path = (
             Path(__file__).parents[1]
             / "migrations"
-            / "18.0.1.0.37"
-            / "end-migration.py"
+            / "0.0.0"
+            / "end-my2-website-views.py"
         )
         spec = util.spec_from_file_location("my_compassion_migration", migration_path)
         migration = util.module_from_spec(spec)
@@ -181,6 +189,7 @@ class TestMy2WebsiteViews(HttpCase):
         self.website.flush_recordset(["domain"])
         return self.env["website"].create(
             {
+                **self.english_only,
                 "name": "Unthemed MyCompassion",
                 "domain": self.base_url(),
                 "is_my_compassion": True,

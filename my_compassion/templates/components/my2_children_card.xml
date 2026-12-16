@@ -39,6 +39,11 @@
           <t t-out="child.preferred_name" />
         </div>
         <div
+          class="body-small text-mid-grey"
+          t-if="sponsorship and child.local_id"
+          t-out="child.local_id"
+        />
+        <div
           class="pending"
           t-if="sponsorship and sponsorship.state in ('draft', 'waiting', 'mandate')"
         >
@@ -49,6 +54,14 @@
           >
                         Pending activation
                     </span>
+          <t t-set="resume_url" t-value="sponsorship._my2_resume_payment_url()" />
+          <!-- above the card's stretched-link so it stays clickable -->
+          <div t-if="resume_url" class="mt-2 position-relative" style="z-index: 2">
+            <a
+              t-att-href="resume_url"
+              class="btn btn-primary btn-sm"
+            >Complete payment</a>
+          </div>
         </div>
         <div
           class="small"
@@ -82,7 +95,7 @@
                 t-options="{'widget': 'date', 'format': 'dd MMMM yyyy'}"
               />
                             </t>
-              <t t-else="">No correspondences</t>
+              <t t-else="">No letter received yet</t>
             </span>
           </div>
           <div class="mb-2">

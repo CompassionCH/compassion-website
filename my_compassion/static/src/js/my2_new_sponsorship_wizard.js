@@ -11,6 +11,7 @@
  * ------------------------------------------------------------------------------- */
 
 import publicWidget from "@web/legacy/js/public/public_widget";
+import {_t} from "@web/core/l10n/translation";
 import {rpc} from "@web/core/network/rpc";
 
 export const NewSponsorshipWizard = publicWidget.Widget.extend({
@@ -24,6 +25,8 @@ export const NewSponsorshipWizard = publicWidget.Widget.extend({
     "change #birthdate": "_onBirthDateChange",
     "change .payment-method-radio": "_onPaymentModeRadioChange",
     "change input[name=sponsorship_plus]": "_onSponsorshipPlusChange",
+    "click .js-confirm-new-sponsorship": "_onConfirmNewSponsorship",
+    "click .js-cancel-new-sponsorship": "_onCancelNewSponsorship",
   },
 
   /**
@@ -119,6 +122,24 @@ export const NewSponsorshipWizard = publicWidget.Widget.extend({
       }
     }
 
+    // Existing sponsors finish in one click: ask first (T3773).
+    const $confirmModal = this.$("#confirm-new-sponsorship-modal");
+    if (
+      action !== "previous" &&
+      $confirmModal.length &&
+      !this._newSponsorshipConfirmed
+    ) {
+      this._confirmTarget = $(ev.currentTarget);
+      // Set here: a QWeb sentence with the name inside can't be translated whole.
+      const $title = $confirmModal.find("#confirm-new-sponsorship-modal-title");
+      $title.text(
+        _t("Are you sure you want to sponsor %s?", $title.data("child-name"))
+      );
+      Modal.getOrCreateInstance($confirmModal[0]).show();
+      return;
+    }
+    this._newSponsorshipConfirmed = false;
+
     // Serialize form and add action
     const formData = this.$el.serializeArray();
     formData.push({name: "action", value: action});
@@ -178,6 +199,28 @@ export const NewSponsorshipWizard = publicWidget.Widget.extend({
    */
   _setStepControlsDisabled: function (disabled) {
     this.$(".btn, .payment-method-radio").prop("disabled", disabled);
+  },
+
+  /**
+   * "Yes" in the confirmation popup: replays the click it interrupted.
+   * @param {Event} ev
+   * @private
+   */
+  _onConfirmNewSponsorship: function (ev) {
+    ev.preventDefault();
+    Modal.getOrCreateInstance(this.$("#confirm-new-sponsorship-modal")[0]).hide();
+    this._newSponsorshipConfirmed = true;
+    this._confirmTarget.trigger("click");
+  },
+
+  /**
+   * "No" in the confirmation popup.
+   * @param {Event} ev
+   * @private
+   */
+  _onCancelNewSponsorship: function (ev) {
+    ev.preventDefault();
+    Modal.getOrCreateInstance(this.$("#confirm-new-sponsorship-modal")[0]).hide();
   },
 
   /**
