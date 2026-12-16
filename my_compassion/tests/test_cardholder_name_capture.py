@@ -42,7 +42,7 @@ class TestCardholderNameCapture(DigitalSeamCase):
         transaction = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "partner_id": self.partner.id,
                 "amount": 100,
                 "currency_id": self.signup.company_id.currency_id.id,

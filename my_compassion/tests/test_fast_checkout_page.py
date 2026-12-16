@@ -10,7 +10,10 @@ from odoo.tests import tagged
 from odoo.addons.website.tools import MockRequest
 
 from ..controllers.my2_sponsorships import MyCompassionNewSponsorshipController
-from ..models.my2_new_sponsorship_wizard import FAST_CHECKOUT_STEP
+from ..models.my2_new_sponsorship_wizard import (
+    FAST_CHECKOUT_STEP,
+    WAP_FAST_CHECKOUT_STEP,
+)
 from .common import DigitalSeamCase, OptionalPlanMixin
 
 PAYMENT_STEP = "my_compassion.new_sponsorship_wizard_step_payment_methods"
@@ -19,18 +22,15 @@ WAP_STEP = "my_compassion.new_sponsorship_wizard_step_wap_options"
 
 @tagged("post_install", "-at_install")
 class TestFastCheckoutOnePage(OptionalPlanMixin, DigitalSeamCase):
-    """The one page of the public checkout: e-mail, consent and one button per
-    payment mode, which is also what submits it.
+    """Both public checkouts collect email and consent on a single page.
 
-    What used to be two steps (identify yourself, then pick a payment method
-    from a dropdown) is a single step, so most of what is checked here is that
-    nothing else counted on there being a second one.
+    Standard sponsors select a payment mode. Write&Pray sponsors give their
+    birthdate and choose whether to contribute, without making a payment.
     """
 
     def setUp(self):
         super().setUp()
-        self.child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(self.child, "the database needs a child")
+        self.child = self._make_child()
         self.website_company = self.env["res.company"].create({"name": "One Page Co"})
         provider = self.env["payment.provider"].create(
             {
@@ -109,17 +109,20 @@ class TestFastCheckoutOnePage(OptionalPlanMixin, DigitalSeamCase):
         self.assertEqual(wizard.current_step, self.env.ref(PAYMENT_STEP))
         self.assertFalse(wizard._get_payment_mode_buttons())
 
-    def test_write_and_pray_keeps_its_own_options_step(self):
-        # Write&Pray takes no payment, so its page has no mode button and
-        # the flow keeps a second step - the one asking for the birthdate the
-        # age gate in sponsorship_wizard_submit compares
+    def test_write_and_pray_has_its_own_public_page(self):
         wizard_model = self.env["new.sponsorship.wizard"]
         self.assertEqual(
             wizard_model._get_step_xmlids("write_and_pray", True),
-            [FAST_CHECKOUT_STEP, WAP_STEP],
+            [WAP_FAST_CHECKOUT_STEP],
+        )
+        self.assertEqual(
+            wizard_model._get_step_xmlids("write_and_pray", False), [WAP_STEP]
         )
         wizard = self._wizard(sponsorship_type="write_and_pray")
-        self.assertEqual(wizard.n_steps, 2)
+        self.assertEqual(wizard.n_steps, 1)
+        self.assertEqual(wizard.current_step, self.env.ref(WAP_FAST_CHECKOUT_STEP))
+        self.assertFalse(wizard.is_done)
+        self.assertTrue(wizard.details_deferred)
         self.assertFalse(wizard._get_payment_mode_buttons())
         # the emptiness is the flow's decision, not an empty lookup
         self.assertIn(self.digital_mode, wizard._get_offered_payment_modes())
@@ -177,26 +180,29 @@ class TestFastCheckoutOnePage(OptionalPlanMixin, DigitalSeamCase):
         # wizard and hands over to /my2/new-sponsorship/submit
         self.assertTrue(wizard.is_done)
 
-    def test_write_and_pray_page_still_continues_to_its_options(self):
+    def test_write_and_pray_collects_the_options_and_finishes(self):
+        birthdate = fields.Date.today() - relativedelta(years=20)
         wizard = self._wizard(sponsorship_type="write_and_pray")
         wizard.update(
             {
                 "sponsorship_type": "write_and_pray",
                 "email": "one-page-wap@example.org",
+                "birthdate": birthdate.isoformat(),
+                "contribute": "true",
+                "suggested_amount": "15",
                 "privacy_consent": True,
                 "action": "next",
             }
         )
-        self.assertFalse(wizard.is_done)
-        self.assertEqual(wizard.current_step, self.env.ref(WAP_STEP))
+        self.assertTrue(wizard.is_done)
+        self.assertEqual(wizard.email, "one-page-wap@example.org")
+        self.assertTrue(wizard.privacy_consent)
+        self.assertEqual(wizard.birthdate, birthdate)
+        self.assertEqual(wizard.wap_contribution_amount, 15.0)
         self.assertFalse(wizard.payment_method)
 
     def test_switching_to_standard_lands_back_on_the_payment_choice(self):
-        # the age modal of the Write&Pray options step offers a standard
-        # sponsorship instead. The standard flow is one page shorter, so
-        # without the index being clamped the switch would finish the wizard
-        # on the spot - a standard sponsorship with no payment mode, never
-        # charged.
+        # Switching a completed Write&Pray wizard must reopen the payment choice.
         wizard = self._wizard(sponsorship_type="write_and_pray")
         wizard.update({"sponsorship_type": "write_and_pray", "action": "next"})
         self.assertEqual(wizard.current_step_idx, 1)
