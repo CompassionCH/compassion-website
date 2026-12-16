@@ -2,7 +2,7 @@ import json
 
 from werkzeug.exceptions import NotFound
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.http import request, route
 from odoo.tools.misc import format_date
 
@@ -238,9 +238,17 @@ class MyEventsFormController(WebsiteForm):
             flight_types = request.env["event.flight"]._fields["flight_type"]
             if values.get("flight_type") not in dict(flight_types.selection):
                 return json.dumps({"error_fields": {"flight_type": "selection"}})
-            record = self._save_flight(registration, values)
-        else:
-            record = request.env[model_name].sudo().create(values)
+        # A check that fails while saving (a profile picture too small, ...)
+        # answers its message, like /website/form, and saves nothing of the
+        # submission.
+        try:
+            with request.env.cr.savepoint():
+                if model_name == "event.flight":
+                    record = self._save_flight(registration, values)
+                else:
+                    record = request.env[model_name].sudo().create(values)
+        except (ValidationError, UserError) as e:
+            return json.dumps({"error": e.args[0]})
         return json.dumps({"id": record.id})
 
     def _save_flight(self, registration, values):
