@@ -774,10 +774,14 @@ class RecurringContract(models.Model):
 
         Such a visitor gets no invitation: the donor may already log in
         with that email, and an account on this contact would be a second
-        one. The staff note says so, and the reviewer decides.
+        one. Neither does a visitor whose email already logs in elsewhere
+        (another company's donor): logins are shared by all companies, so
+        the account could never be created. The staff note says so, and
+        the reviewer decides.
         """
         self.filtered(
             lambda c: not c.partner_id._my2_known_donors(c.company_id)
+            and not c.partner_id._my2_email_has_login()
         )._my2_send_portal_invitation()
         for contract in self:
             contract.partner_id._my2_flag_possible_duplicate(contract.company_id)

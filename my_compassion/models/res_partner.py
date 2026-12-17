@@ -5,6 +5,7 @@ from markupsafe import Markup
 
 from odoo import SUPERUSER_ID, _, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import escape_psql
 
 _logger = logging.getLogger(__name__)
 
@@ -155,9 +156,30 @@ class Partner(models.Model):
             .with_env(self.env)
         )
 
+    def _my2_email_has_login(self):
+        """Whether someone already logs in with the email of this
+        visitor-made partner, in any company: logins are shared by all
+        companies, so no account could be created for this partner with
+        it. Read as the superuser, whoever triggers it."""
+        self.ensure_one()
+        if not self.my2_email_unverified or not self.email_normalized:
+            return False
+        return bool(
+            self.env["res.users"]
+            .with_user(SUPERUSER_ID)
+            .with_context(active_test=False)
+            .search_count(
+                [
+                    ("login", "=ilike", escape_psql(self.email_normalized)),
+                    ("partner_id", "!=", self.id),
+                ],
+                limit=1,
+            )
+        )
+
     def _my2_post_possible_duplicate(self, company):
         known = self._my2_known_donors(company)
-        if not known:
+        if not known and not self._my2_email_has_login():
             return
         websites = self.env["website"].search([("company_id", "=", company.id)])
         reviewer = websites.my2_duplicate_review_user_id[:1]
@@ -169,16 +191,30 @@ class Partner(models.Model):
         partner = self.with_context(
             lang=reviewer.lang or website.default_lang_id.code or "en_US"
         )
-        note = Markup(
-            partner.env._(
-                "A visitor sponsored with the email of %(partners)s. Nothing"
-                " proves it is the same person, so no account invitation was"
-                " sent. Check with them. If it is, move this contact's"
-                " sponsorship onto them, into their existing collection group,"
-                " then archive this contact. If it is not, send the account"
-                " invitation from this contact."
+        if known:
+            note = Markup(
+                partner.env._(
+                    "A visitor sponsored with the email of %(partners)s. Nothing"
+                    " proves it is the same person, so no account invitation was"
+                    " sent. Check with them. If it is, move this contact's"
+                    " sponsorship onto them, into their existing collection"
+                    " group, then archive this contact. If it is not, send the"
+                    " account invitation from this contact."
+                )
+            ) % {"partners": Markup(", ").join(p._get_html_link() for p in known)}
+        else:
+            # the account is a donor's of another company, whom the
+            # staff of this one may not see: no link to them
+            note = Markup(
+                partner.env._(
+                    "A visitor sponsored with an email that already logs in to"
+                    " MyCompassion, possibly in another country. Nothing proves"
+                    " it is the same person, and no second account can be"
+                    " created with this email, so no account invitation was"
+                    " sent. Check with the sponsor which email they want to"
+                    " use."
+                )
             )
-        ) % {"partners": Markup(", ").join(p._get_html_link() for p in known)}
         partner.message_post(body=note, subtype_xmlid="mail.mt_note")
         if reviewer:
             partner.activity_schedule(

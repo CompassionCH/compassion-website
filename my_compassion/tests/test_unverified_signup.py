@@ -36,8 +36,18 @@ class UnverifiedSignupCase(OptionalPlanMixin, DigitalSeamCase):
         self.donor_group = self.donor_contract.group_id
         self.mode = self.donor_contract.payment_mode_id
         self.mode.is_published = True
+        # Any child, made free here: its GMC hold, reservation or state in
+        # the database are none of these tests' concern.
         self.child = self.env["compassion.child"].search([], limit=1)
         self.assertTrue(self.child, "the database needs a child")
+        self.child.write(
+            {
+                "state": self.env["compassion.child"]._available_states()[0],
+                "hold_id": False,
+                "website_reservation_date": False,
+                "website_reservation_id": False,
+            }
+        )
         self.product = self.donor_contract.contract_line_ids.product_id
 
     def _sign_up(self, user=None, **wizard_vals):
@@ -175,7 +185,7 @@ class TestUnverifiedSignup(UnverifiedSignupCase):
         self.assertFalse(self.donor.my2_name_placeholder)
 
 
-NOTE = "A visitor sponsored with the email of"
+LOGIN_NOTE = "A visitor sponsored with an email that already logs in"
 
 
 @tagged("post_install", "-at_install")
@@ -213,7 +223,12 @@ class TestPossibleDuplicateFlag(UnverifiedSignupCase):
         )
 
     def _notes(self, partner):
-        return partner.message_ids.filtered(lambda m: NOTE in (m.body or ""))
+        """The notes naming the known donor, in whatever language: without
+        a reviewer, the note is written in the website's language."""
+        link = f'data-oe-id="{self.donor.id}"'
+        return partner.message_ids.filtered(
+            lambda m: link in str(m.body or "").replace("'", '"')
+        )
 
     def _confirm(self, sponsorship):
         """The first payment activates the signup. GMC is out of scope."""
@@ -283,6 +298,9 @@ class TestPossibleDuplicateFlag(UnverifiedSignupCase):
     def _invitation_jobs(self, partner, confirm_with=None):
         """Confirm with a portal invitation config, as a country module
         has one, and return the invitations sent to the partner."""
+        # the website request gives a real signup its language; the
+        # communication job needs one
+        partner.lang = "en_US"
         template = self.env["mail.template"].create(
             {
                 "name": "Invitation Test",
@@ -326,6 +344,29 @@ class TestPossibleDuplicateFlag(UnverifiedSignupCase):
         self.assertFalse(self._invitation_jobs(partner, sponsorship))
         # the reviewer is still told, and the note says why
         self.assertIn("no account invitation was sent", self._notes(partner).body)
+
+    def test_a_login_of_another_company_holds_the_invitation_back(self):
+        # logins are shared by all companies: the donor of another company
+        # who logs in with this email makes an account here impossible
+        other_company = self.env["res.company"].create({"name": "Other Company"})
+        self.donor.company_id = other_company
+        self.env["res.users"].with_context(no_reset_password=True).create(
+            {
+                "login": DONOR_EMAIL.upper(),
+                "partner_id": self.donor.id,
+                "company_id": other_company.id,
+                "company_ids": [Command.set(other_company.ids)],
+                "groups_id": [Command.set(self.env.ref("base.group_portal").ids)],
+            }
+        )
+        sponsorship = self._sign_up(firstname="Known", lastname="Donor")
+        partner = sponsorship.partner_id
+        self.assertFalse(self._invitation_jobs(partner, sponsorship))
+        # the note says why, without linking the other company's donor
+        note = partner.message_ids.filtered(lambda m: LOGIN_NOTE in (m.body or ""))
+        self.assertEqual(len(note), 1)
+        self.assertNotIn(f'data-oe-id="{self.donor.id}"', str(note.body))
+        self.assertEqual(self._activities(partner).user_id, self.reviewer)
 
     def test_a_visitor_with_a_new_email_is_invited(self):
         sponsorship = self._sign_up(
