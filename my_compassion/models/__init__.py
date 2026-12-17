@@ -15,6 +15,7 @@ from . import (
     correspondence,
     correspondence_template,
     correspondence_craft,
+    mail_thread,
     correspondence_s2b_generator,
     move,
     my2_new_sponsorship_wizard,

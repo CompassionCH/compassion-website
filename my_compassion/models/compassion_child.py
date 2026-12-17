@@ -451,4 +451,7 @@ class CompassionChild(models.Model):
             )
         if website:
             return website.domain
-        return super().get_base_url()
+        external_url = (
+            self.env["ir.config_parameter"].sudo().get_param("web.external.url")
+        )
+        return external_url or super().get_base_url()
