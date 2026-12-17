@@ -5668,3 +5668,79 @@ msgid ""
 "                                    other children are waiting for life-changing support. Would you like to sponsor\n"
 "                                    one of these children?"
 msgstr "Ktoś inny właśnie objął patronatem to dziecko. Ale nie odchodź jeszcze – inne dzieci czekają na wsparcie, które odmieni ich życie. Czy chcesz objąć patronatem jedno z tych dzieci?"
+
+#. module: my_compassion
+#: model:ir.model.fields,field_description:my_compassion.field_website__my2_duplicate_review_user_id
+msgid "Possible Duplicates Reviewer"
+msgstr "Weryfikator możliwych duplikatów"
+
+#. module: my_compassion
+#: model:ir.model.fields,help:my_compassion.field_website__my2_duplicate_review_user_id
+msgid ""
+"Gets a to-do when a visitor's sponsorship, made with the email of a known "
+"donor, is confirmed. The visitor always gets a new contact, never the "
+"donor's: this person checks whether it is the same donor. The first website "
+"of the company with a reviewer is used. When none has one, only a note is "
+"left on the new contact."
+msgstr ""
+"Otrzymuje zadanie, gdy zostanie potwierdzone wspieranie dziecka rozpoczęte "
+"przez osobę odwiedzającą stronę z adresem e-mail znanego darczyńcy. Osoba "
+"odwiedzająca zawsze otrzymuje nowy kontakt, nigdy kontakt darczyńcy: ta "
+"osoba sprawdza, czy to ten sam darczyńca. Używana jest pierwsza strona "
+"internetowa firmy, która ma weryfikatora. Jeśli żadna go nie ma, na nowym "
+"kontakcie zostaje tylko notatka."
+
+#. module: my_compassion
+#: model:ir.model.fields,field_description:my_compassion.field_res_partner__my2_duplicate_flagged
+#: model:ir.model.fields,field_description:my_compassion.field_res_users__my2_duplicate_flagged
+msgid "Flagged as a possible duplicate"
+msgstr "Oznaczony jako możliwy duplikat"
+
+#. module: my_compassion
+#: model:ir.model.fields,help:my_compassion.field_res_partner__my2_duplicate_flagged
+#: model:ir.model.fields,help:my_compassion.field_res_users__my2_duplicate_flagged
+msgid ""
+"The staff were told that a visitor used the email of a known donor for this "
+"partner. They are told once."
+msgstr ""
+"Pracownicy zostali poinformowani, że osoba odwiedzająca stronę użyła dla "
+"tego partnera adresu e-mail znanego darczyńcy. Informacja jest przekazywana "
+"tylko raz."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid ""
+"A visitor sponsored with the email of %(partners)s. Nothing proves it is "
+"the same person, so no account invitation was sent. Check with them. If it "
+"is, move this contact's sponsorship onto them, into their existing "
+"collection group, then archive this contact. If it is not, send the account "
+"invitation from this contact."
+msgstr ""
+"Osoba odwiedzająca stronę rozpoczęła wspieranie dziecka z adresem e-mail "
+"osoby: %(partners)s. Nic nie dowodzi, że to ta sama osoba, dlatego nie "
+"wysłano zaproszenia do założenia konta. Sprawdź to z nią. Jeśli to ta sama "
+"osoba, przenieś umowę wspierania dziecka z tego kontaktu na nią, do jej "
+"istniejącej grupy płatności, a następnie zarchiwizuj ten kontakt. Jeśli "
+"nie, wyślij zaproszenie do założenia konta z tego kontaktu."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid "Possible duplicate contact"
+msgstr "Możliwy zduplikowany kontakt"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid ""
+"A visitor sponsored with an email that already logs in to MyCompassion, "
+"possibly in another country. Nothing proves it is the same person, and no "
+"second account can be created with this email, so no account invitation was "
+"sent. Check with the sponsor which email they want to use."
+msgstr ""
+"Osoba odwiedzająca stronę rozpoczęła wspieranie dziecka z adresem e-mail, "
+"który już służy do logowania w MyCompassion, być może w innym kraju. Nic "
+"nie dowodzi, że to ta sama osoba, a z tym adresem e-mail nie można założyć "
+"drugiego konta, dlatego nie wysłano zaproszenia do założenia konta. Ustal z "
+"tą osobą, jakiego adresu e-mail chce używać."

@@ -5682,3 +5682,78 @@ msgid ""
 "                                    other children are waiting for life-changing support. Would you like to sponsor\n"
 "                                    one of these children?"
 msgstr "Joku toinen päätti juuri ryhtyä tämän lapsen kummiksi. Mutta älä lähde vielä, muut lapset odottavat elämää muuttavaa tukea. Haluaisitko ryhtyä yhden näistä lapsista kummiksi?"
+
+#. module: my_compassion
+#: model:ir.model.fields,field_description:my_compassion.field_website__my2_duplicate_review_user_id
+msgid "Possible Duplicates Reviewer"
+msgstr "Mahdollisten kaksoiskappaleiden tarkistaja"
+
+#. module: my_compassion
+#: model:ir.model.fields,help:my_compassion.field_website__my2_duplicate_review_user_id
+msgid ""
+"Gets a to-do when a visitor's sponsorship, made with the email of a known "
+"donor, is confirmed. The visitor always gets a new contact, never the "
+"donor's: this person checks whether it is the same donor. The first website "
+"of the company with a reviewer is used. When none has one, only a note is "
+"left on the new contact."
+msgstr ""
+"Saa tehtävän, kun vierailijan kummius, joka on tehty tunnetun lahjoittajan "
+"sähköpostiosoitteella, vahvistetaan. Vierailija saa aina uuden "
+"yhteystiedon, ei koskaan lahjoittajan yhteystietoa: tämä henkilö tarkistaa, "
+"onko kyseessä sama lahjoittaja. Käytetään yrityksen ensimmäistä "
+"verkkosivustoa, jolla on tarkistaja. Jos millään ei ole, uuteen "
+"yhteystietoon jätetään vain muistiinpano."
+
+#. module: my_compassion
+#: model:ir.model.fields,field_description:my_compassion.field_res_partner__my2_duplicate_flagged
+#: model:ir.model.fields,field_description:my_compassion.field_res_users__my2_duplicate_flagged
+msgid "Flagged as a possible duplicate"
+msgstr "Merkitty mahdolliseksi kaksoiskappaleeksi"
+
+#. module: my_compassion
+#: model:ir.model.fields,help:my_compassion.field_res_partner__my2_duplicate_flagged
+#: model:ir.model.fields,help:my_compassion.field_res_users__my2_duplicate_flagged
+msgid ""
+"The staff were told that a visitor used the email of a known donor for this "
+"partner. They are told once."
+msgstr ""
+"Henkilökunnalle on ilmoitettu, että vierailija käytti tälle kumppanille "
+"tunnetun lahjoittajan sähköpostiosoitetta. Ilmoitus tehdään vain kerran."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid ""
+"A visitor sponsored with the email of %(partners)s. Nothing proves it is "
+"the same person, so no account invitation was sent. Check with them. If it "
+"is, move this contact's sponsorship onto them, into their existing "
+"collection group, then archive this contact. If it is not, send the account "
+"invitation from this contact."
+msgstr ""
+"Vierailija ryhtyi kummiksi sähköpostiosoitteella, joka kuuluu kontaktille: "
+"%(partners)s. Mikään ei todista, että kyseessä on sama henkilö, joten "
+"kutsua tilin luomiseen ei lähetetty. Tarkista asia heiltä. Jos kyseessä on "
+"sama henkilö, siirrä tämän yhteystiedon kummius heille, heidän nykyiseen "
+"maksuryhmäänsä, ja arkistoi sitten tämä yhteystieto. Jos ei, lähetä kutsu "
+"tilin luomiseen tästä yhteystiedosta."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid "Possible duplicate contact"
+msgstr "Mahdollinen kaksoisyhteystieto"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid ""
+"A visitor sponsored with an email that already logs in to MyCompassion, "
+"possibly in another country. Nothing proves it is the same person, and no "
+"second account can be created with this email, so no account invitation was "
+"sent. Check with the sponsor which email they want to use."
+msgstr ""
+"Vierailija ryhtyi kummiksi sähköpostiosoitteella, jolla kirjaudutaan jo "
+"MyCompassioniin, ehkä toisessa maassa. Mikään ei todista, että kyseessä on "
+"sama henkilö, eikä tällä sähköpostiosoitteella voi luoda toista tiliä, "
+"joten kutsua tilin luomiseen ei lähetetty. Tarkista kummilta, mitä "
+"sähköpostiosoitetta käytetään."
