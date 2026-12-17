@@ -5,6 +5,16 @@ from odoo import Command, fields
 from odoo.tests import TransactionCase
 
 
+def make_test_project(env, code):
+    with patch("requests.get") as get:
+        get.return_value.json.return_value = {"status": "ZERO_RESULTS", "results": []}
+        project = env["compassion.project"].create(
+            {"fcp_id": code, "last_update_date": fields.Date.today()}
+        )
+        project.flush_recordset()
+        return project
+
+
 class OptionalPlanMixin:
     """For tests of the base checkout, whose Sponsorship Plus is an optional
     checkbox: a country module that makes the sponsor choose a plan
@@ -33,6 +43,7 @@ class DigitalSeamCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.ref("base.EUR").active = True
         cls.company = cls.env["res.company"].create({"name": "Digital Seam Test Co"})
         cls.partner = cls.env["res.partner"].create({"name": "Digital Seam Sponsor"})
         cls.pay_method = cls.env.ref("my_compassion.payment_method_psp_token")
@@ -46,32 +57,48 @@ class DigitalSeamCase(TransactionCase):
             }
         )
 
+    @classmethod
+    def _ensure_checkout_journals(cls, company):
+        """Provide both journals in the checkout company and return its bank."""
+        journals = cls.env["account.journal"].with_company(company)
+
+        def ensure_journal(kind):
+            journal = journals.search(
+                [("company_id", "=", company.id), ("type", "=", kind)], limit=1
+            )
+            return journal or journals.create(
+                {
+                    "name": f"Checkout {kind}",
+                    "code": f"T{kind.upper()}",
+                    "type": kind,
+                    "company_id": company.id,
+                }
+            )
+
+        ensure_journal("sale")
+        return ensure_journal("bank")
+
+    def _make_child(self):
+        project = make_test_project(self.env, "checkout_fcp")
+        return self.env["compassion.child"].create(
+            {
+                "name": "Checkout Child",
+                "global_id": "checkout_child",
+                "local_id": "CK1234567",
+                "project_id": project.id,
+            }
+        )
+
     def _make_digital_contract(self, child=None, company=None):
         """A contract on a provider-backed mode, in a company with a working
         sale accounting setup, with a plain product line. Child-less (no
         GMC) unless a child is passed.
 
-        Without a company the first company that has sale accounting is
-        used. Passing a company builds the whole provider and mode chain in
-        that company instead, which lets a caller stage several companies
-        for multi-company charge tests.
+        Use the current company unless a multi-company test supplies one.
         """
         if company is None:
-            journal = self.env["account.journal"].search(
-                [("type", "=", "sale")], limit=1
-            )
-            self.assertTrue(
-                journal, "the database needs one company with sale accounting"
-            )
-            company = journal.company_id
-        else:
-            journal = self.env["account.journal"].search(
-                [("type", "=", "sale"), ("company_id", "=", company.id)], limit=1
-            )
-            self.assertTrue(journal, "the test company needs sale accounting")
-        bank_journal = self.env["account.journal"].search(
-            [("type", "=", "bank"), ("company_id", "=", company.id)], limit=1
-        )
+            company = self.env.company
+        bank_journal = self._ensure_checkout_journals(company)
         # the payment chain needs an account.payment.method matching the
         # provider code to build the journal's payment method line
         if not self.env["account.payment.method"].search(

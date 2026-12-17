@@ -40,7 +40,7 @@ class TestDigitalSeam(DigitalSeamCase):
                 "company_id": other_company.id,
             }
         )
-        psp_method = self.env["payment.method"].search([], limit=1)
+        psp_method = self.env.ref("payment.payment_method_unknown")
         token = self.env["payment.token"].create(
             {
                 "provider_id": provider.id,
@@ -105,7 +105,7 @@ class TestDigitalSeam(DigitalSeamCase):
     def test_wizard_update_converts_country(self):
         # the step form posts str ids; without an int conversion the ORM
         # silently drops the value and the sponsor loses their country
-        child = self.env["compassion.child"].search([], limit=1)
+        child = self._make_child()
         wizard = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -131,7 +131,7 @@ class TestDigitalSeam(DigitalSeamCase):
         contract = self._make_digital_contract()
         invoice = contract._ensure_first_invoice()
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         token = self.env["payment.token"].create(
             {
                 "provider_id": provider.id,
@@ -192,7 +192,7 @@ class TestDigitalSeam(DigitalSeamCase):
         contract = self._make_digital_contract()
         invoice = contract._ensure_first_invoice()
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
@@ -240,7 +240,7 @@ class TestDigitalSeam(DigitalSeamCase):
         later.action_post()
         self.assertEqual(contract._ensure_first_invoice(), first)
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
 
         def attempt(invoice, reference):
             return self.env["payment.transaction"].create(
@@ -268,7 +268,7 @@ class TestDigitalSeam(DigitalSeamCase):
         contract = self._make_digital_contract()
         invoice = contract._ensure_first_invoice()
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
@@ -292,7 +292,7 @@ class TestDigitalSeam(DigitalSeamCase):
         contract = self._make_digital_contract()
         invoice = contract._ensure_first_invoice()
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
@@ -316,7 +316,7 @@ class TestDigitalSeam(DigitalSeamCase):
         contract = self._make_digital_contract()
         invoice = contract._ensure_first_invoice()
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
@@ -404,7 +404,7 @@ class TestDigitalSeam(DigitalSeamCase):
     def test_cron_skips_invoice_with_open_tx(self):
         contract, invoice, token = self._make_chargeable_invoice()
         provider = contract.payment_mode_id.payment_provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
@@ -543,7 +543,7 @@ class TestDigitalSeam(DigitalSeamCase):
         # session - blocks the automatic charge regardless of its age
         _contract, invoice, token = self._make_chargeable_invoice()
         provider = token.provider_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         draft = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
@@ -579,7 +579,7 @@ class TestDigitalSeam(DigitalSeamCase):
         self._run_charge_cron(lambda tx_self: tx_self._set_error("Card expired"))
         self.assertEqual(group._due_digital_invoices(), invoice)
         # an open transaction excludes it (a payment may be in flight)
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         open_tx = self.env["payment.transaction"].create(
             {
                 "provider_id": token.provider_id.id,
@@ -602,7 +602,7 @@ class TestDigitalSeam(DigitalSeamCase):
     def test_validation_tx_swaps_group_token(self):
         contract, _invoice, token = self._make_chargeable_invoice()
         group = contract.group_id
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
         new_token = token.copy({"provider_ref": "digital-seam-new-card"})
         tx = self.env["payment.transaction"].create(
             {
@@ -625,7 +625,7 @@ class TestDigitalSeam(DigitalSeamCase):
         # an abandoned pay-click leaves a draft that must stop blocking the
         # group's invoices, while pending and finished charges are kept
         contract, invoice, token = self._make_chargeable_invoice()
-        method = self.env["payment.method"].search([], limit=1)
+        method = self.env.ref("payment.payment_method_unknown")
 
         def make_tx(reference):
             return self.env["payment.transaction"].create(
@@ -771,33 +771,18 @@ class TestDigitalSeam(DigitalSeamCase):
         )
 
     def test_digital_revert_cancels_abandoned(self):
-        # the shared dev database drifts: a held child of a live signup is
-        # genuinely not available any more, and holds expire as wall clock
-        # time passes. Only a free child with a still-valid hold works here.
-        child = self.env["compassion.child"].search(
-            [
-                ("state", "=", "N"),
-                ("sponsor_id", "=", False),
-                ("hold_id.expiration_date", ">", fields.Datetime.now()),
-            ],
-            limit=1,
+        child = self._make_child()
+        hold = self.env["compassion.hold"].create(
+            {
+                "child_id": child.id,
+                "type": "E-Commerce Hold",
+                "expiration_date": fields.Datetime.now() + timedelta(days=1),
+            }
         )
-        if not child:
-            # stage one: the shared dev database may have no held child left
-            child = self.env["compassion.child"].search(
-                [("sponsor_id", "=", False), ("state", "in", ("R", "W"))], limit=1
-            )
-            self.assertTrue(child, "the database needs an unsponsored child")
-            hold = self.env["compassion.hold"].create(
-                {
-                    "child_id": child.id,
-                    "type": "E-Commerce Hold",
-                    "expiration_date": fields.Datetime.now() + timedelta(days=1),
-                }
-            )
-            child.write({"state": "N", "hold_id": hold.id})
         child.write(
             {
+                "state": "N",
+                "hold_id": hold.id,
                 "website_reservation_date": "2026-01-01 00:00:00",
                 "website_reservation_id": "digital-seam-reservation",
             }
