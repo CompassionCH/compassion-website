@@ -33,6 +33,9 @@ class SignupOverride(AuthSignupHome):
             for field in ("password", "confirm_password"):
                 request.params.pop(field, None)
                 kw.pop(field, None)
+            # The passwordless signup creates the account from these values and,
+            # unlike Odoo's own one, does not add the language of the page.
+            request.params["lang"] = request.env.lang
 
         response = super().web_auth_signup(*args, **kw)
         qcontext = getattr(response, "qcontext", None)
