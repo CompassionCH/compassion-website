@@ -29,6 +29,7 @@
       </xpath>
       <xpath expr="//group[@name='main']" position="inside">
         <field name="payment_provider_id" domain="[('company_id', '=', company_id)]" />
+        <field name="my2_logged_in_only" />
       </xpath>
     </field>
   </record>

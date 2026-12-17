@@ -285,16 +285,13 @@ class NewSponsorshipWizard(models.TransientModel):
         """
         self.ensure_one()
         company = self.company_id or self.env.company
-        return (
-            self.env["account.payment.mode"]
-            .sudo()
-            .search(
-                [
-                    ("is_published", "=", True),
-                    ("company_id", "=", company.id),
-                ]
-            )
-        )
+        domain = [
+            ("is_published", "=", True),
+            ("company_id", "=", company.id),
+        ]
+        if self.user_id._is_public():
+            domain.append(("my2_logged_in_only", "=", False))
+        return self.env["account.payment.mode"].sudo().search(domain)
 
     def _step_offers_payment_modes(self):
         """Whether the current step offers its payment modes as radios, with
@@ -344,7 +341,12 @@ class NewSponsorshipWizard(models.TransientModel):
         if not self.payment_method:
             return self.env["account.payment.mode"]
         mode = self.payment_method
-        if not mode.active or not mode.is_published or mode.company_id != company:
+        if (
+            not mode.active
+            or not mode.is_published
+            or mode.company_id != company
+            or (mode.my2_logged_in_only and self.user_id._is_public())
+        ):
             raise ValidationError(_("The selected payment method is not available."))
         return mode
 
