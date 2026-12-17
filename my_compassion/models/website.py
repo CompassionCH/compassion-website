@@ -253,9 +253,10 @@ class Website(models.Model):
         )
 
     def _my2_uses_compassion_theme(self):
-        """Whether the website uses theme_compassion_2025, whose components the
-        branded error pages call: they only exist on such websites. Read as
-        superuser, since the visitor may not read modules."""
+        """Whether the website uses the theme required by the branded templates.
+
+        Read as superuser because public visitors may lack access to modules.
+        """
         self.ensure_one()
         return self.sudo().theme_id.name == "theme_compassion_2025"
 
@@ -331,8 +332,10 @@ class Website(models.Model):
 
     def _configure_my_compassion_portal(self):
         """Idempotently enforce the website state the portal needs, the same state a
-        hand-configured instance ends up with: no stock navbar menus and no
-        stock footer/header option views competing with the theme.
+        hand-configured instance ends up with: no stock navbar menus, no
+        stock footer/header option views competing with the theme, and the
+        portal views bound to `my_compassion.my2_website` copied to the website
+        when it uses theme_compassion_2025 (`_copy_my2_website_views`).
         """
         if not self:
             return
@@ -391,3 +394,128 @@ class Website(models.Model):
                         website.id,
                         view.key,
                     )
+        self._copy_my2_website_views()
+
+    @api.model
+    def _my2_bound_views(self):
+        """The views of this module bound to `my_compassion.my2_website`, not
+        the copy-on-write ones of that website."""
+        view_obj = self.env["ir.ui.view"].sudo().with_context(active_test=False)
+        my2_website = self.env.ref(
+            "my_compassion.my2_website", raise_if_not_found=False
+        )
+        if not my2_website:
+            return view_obj
+        return view_obj.search(
+            [
+                ("website_id", "=", my2_website.id),
+                ("key", "=like", "my_compassion.%"),
+            ],
+            order="id",
+        ).filtered(lambda v: v.xml_id == v.key)
+
+    @api.model
+    def _translate_my2_view_copies(self, langs, overwrite=False, terms=None):
+        """Give the copies of the portal views the translations of the original.
+
+        Odoo does it for the website copies of the views shared by every
+        website, not for those of a view bound to one. As there, a term already
+        translated on the copy is kept unless overwrite is set.
+
+        :param langs: codes of the languages to translate
+        :param terms: only these terms, as (view key, language code, English
+            term) tuples; every term by default
+        """
+        field = self.env["ir.ui.view"]._fields["arch_db"]
+
+        def translations(values, lang):
+            """{English term: term in lang}, pending changes included."""
+            english = values.get("_en_US", values["en_US"])
+            value = values.get(f"_{lang}", values.get(lang, english))
+            dictionary = field.get_translation_dictionary(english, {lang: value})
+            return {term: by_lang[lang] for term, by_lang in dictionary.items()}
+
+        for view in self._my2_bound_views():
+            original = field._get_stored_translations(view) or {}
+            view_langs = (set(langs) & original.keys()) - {"en_US"}
+            copies = view.search(
+                [
+                    ("key", "=", view.key),
+                    ("website_id", "!=", view.website_id.id),
+                    ("website_id.is_my_compassion", "=", True),
+                ]
+            )
+            for copy in copies if view_langs else ():
+                stored = field._get_stored_translations(copy)
+                if not stored:
+                    continue
+                updates = {}
+                for lang in view_langs:
+                    source = translations(original, lang)
+                    updates[lang] = {
+                        term: source[term]
+                        for term, value in translations(stored, lang).items()
+                        if source.get(term, value) != value
+                        and (overwrite or value == term)
+                        and (terms is None or (view.key, lang, term) in terms)
+                    }
+                updates = {lang: new for lang, new in updates.items() if new}
+                if updates:
+                    copy.update_field_translations(
+                        "arch_db", updates, source_lang="en_US"
+                    )
+
+    def _copy_my2_website_views(self):
+        """Copy the portal views to websites that use theme_compassion_2025.
+
+        The login, signup, password, contact and child protection views use
+        components that the theme installs for each website.
+
+        Each copy keeps the view's key, so a module update refreshes it like
+        a copy-on-write view, as long as it was not edited in the website
+        builder. The views of other modules bound to
+        `my_compassion.my2_website` (e.g. a country's) are not copied.
+        """
+        bound_views = self._my2_bound_views()
+        my2_website = bound_views.website_id
+        if not my2_website:
+            return
+        view_obj = self.env["ir.ui.view"].sudo().with_context(active_test=False)
+        for website in self - my2_website:
+            if not website._my2_uses_compassion_theme():
+                _logger.info(
+                    "Portal website %s: view copies require theme_compassion_2025",
+                    website.id,
+                )
+                continue
+            copied = set(
+                view_obj.search(
+                    [
+                        ("key", "in", bound_views.mapped("key")),
+                        ("website_id", "=", website.id),
+                    ]
+                ).mapped("key")
+            )
+            for view in bound_views.filtered(lambda v, c=copied: v.key not in c):
+                parent = view.inherit_id
+                if parent:
+                    # Prefer the website's own version of the parent.
+                    parent = (
+                        view_obj.search(
+                            [
+                                ("key", "=", parent.key),
+                                ("website_id", "in", (False, website.id)),
+                            ],
+                            order="website_id",
+                            limit=1,
+                        )
+                        or parent
+                    )
+                view.with_context(no_cow=True).copy(
+                    {
+                        "key": view.key,
+                        "website_id": website.id,
+                        "inherit_id": parent.id,
+                    }
+                )
+                _logger.info("Portal website %s: copied view %s", website.id, view.key)
