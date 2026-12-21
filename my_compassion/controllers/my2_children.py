@@ -137,7 +137,7 @@ class MyCompassionChildrenController(http.Controller):
                 (SELECT SUM(
                         CASE WHEN rc.start_date IS NOT NULL THEN 1 ELSE 0 END
                             +
-                        CASE WHEN rc.state = 'terminated' AND rc.end_date IS NOT NULL AND rc.exit_communication_sent IS NOT NULL THEN 1 ELSE 0 END
+                        CASE WHEN rc.state = 'terminated' AND rc.end_date IS NOT NULL AND (rc.exit_communication_sent IS NOT NULL OR rc.end_reason_id NOT IN (SELECT res_id FROM ir_model_data WHERE module = 'sponsorship_compassion' AND name IN ('end_reason_depart', 'end_reason_mistake', 'end_reason_subreject'))) THEN 1 ELSE 0 END
                         ) as count
                 FROM recurring_contract rc
                 WHERE rc.child_id = %(child_id)s
@@ -292,7 +292,7 @@ class MyCompassionChildrenController(http.Controller):
                   WHERE rc.child_id = %(child_id)s
                   AND rc.partner_id = ANY(%(partner_ids)s)
                   AND v.event_date IS NOT NULL
-                  AND (v.event_type = 'start_sponsorship' OR (rc.state = 'terminated' AND rc.exit_communication_sent IS NOT NULL))
+                  AND (v.event_type = 'start_sponsorship' OR (rc.state = 'terminated' AND (rc.exit_communication_sent IS NOT NULL OR rc.end_reason_id NOT IN (SELECT res_id FROM ir_model_data WHERE module = 'sponsorship_compassion' AND name IN ('end_reason_depart', 'end_reason_mistake', 'end_reason_subreject')))))
             ) AS timeline
             ORDER BY event_date DESC,
                 CASE WHEN model = 'start_sponsorship' THEN 0 ELSE 1 END DESC
@@ -398,13 +398,13 @@ class MyCompassionChildrenController(http.Controller):
                     # all not terminated or terminated within grace period or exit comm not sent yet
                     lambda s: s.state != "terminated"
                     or s.can_write_letter_grace
-                    or not s.exit_communication_sent
+                    or s.exit_communication_pending
                 ),
                 "ended_sponsorships": sponsorships.filtered(
                     # terminated and not within grace period, excluding specific end reasons and exit comm sent
                     lambda s: s.state == "terminated"
                     and not s.can_write_letter_grace
-                    and s.exit_communication_sent
+                    and not s.exit_communication_pending
                     and s.end_reason_id.name
                     not in ["Subreject", "Mistake from our staff"]
                 ),
