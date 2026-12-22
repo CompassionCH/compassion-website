@@ -90,7 +90,8 @@ class RecurringContract(models.Model):
             ).can_write_letter
 
     def _filter_wrongly_activated(self):
-        """Terminated sponsorships the sponsor never really wanted (T3293)."""
+        """Sponsorships terminated as Subreject, Exchange of beneficiary or
+        Mistake from our staff: hidden from the sponsor."""
         reasons = self.env["recurring.contract.end.reason"]
         for name in ("mistake", "subreject", "child_exchange"):
             reasons |= self.env.ref(f"sponsorship_compassion.end_reason_{name}")
