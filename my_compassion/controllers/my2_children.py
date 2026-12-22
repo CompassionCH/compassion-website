@@ -401,12 +401,10 @@ class MyCompassionChildrenController(http.Controller):
                     or s.exit_communication_pending
                 ),
                 "ended_sponsorships": sponsorships.filtered(
-                    # terminated and not within grace period, excluding specific end reasons and exit comm sent
+                    # terminated, not within grace period and exit comm sent
                     lambda s: s.state == "terminated"
                     and not s.can_write_letter_grace
                     and not s.exit_communication_pending
-                    and s.end_reason_id.name
-                    not in ["Subreject", "Mistake from our staff"]
                 ),
                 "latest_correspondences_by_child_id": latest_corr_by_child,
                 "breadcrumbs": breadcrumbs,

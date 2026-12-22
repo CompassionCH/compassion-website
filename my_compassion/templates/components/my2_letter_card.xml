@@ -97,8 +97,12 @@
                                 Download
                                 <i class="icon-download01 ms-auto" />
                             </a>
-              <div class="dropdown-divider border-low-black" />
+              <div
+                t-if="child.can_i_write_letter"
+                class="dropdown-divider border-low-black"
+              />
               <a
+                t-if="child.can_i_write_letter"
                 class="dropdown-item d-flex align-items-center pt-0 pb-0 ps-3 pe-3"
                 t-attf-href="/my2/children/letters/new{{ '?child_id=' + str(child.id)}}"
               >

@@ -384,10 +384,10 @@ class Partner(models.Model):
         sbc_compassion correspondence.create_commkit()).
         """
         for partner in self:
+            sponsorships = partner.sponsorship_ids
+            sponsorships -= sponsorships._filter_wrongly_activated()
             partner.is_writer = bool(
-                partner.sponsorship_ids.with_context(
-                    allow_during_suspension=True
-                ).filtered_domain(
+                sponsorships.with_context(allow_during_suspension=True).filtered_domain(
                     [
                         ("can_write_letter_grace", "=", True),
                         "|",
