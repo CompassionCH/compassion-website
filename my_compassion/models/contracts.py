@@ -89,16 +89,26 @@ class RecurringContract(models.Model):
                 allow_during_suspension=True
             ).can_write_letter
 
+    def _filter_wrongly_activated(self):
+        """Terminated sponsorships the sponsor never really wanted (T3293)."""
+        reasons = self.env["recurring.contract.end.reason"]
+        for name in ("mistake", "subreject", "child_exchange"):
+            reasons |= self.env.ref(f"sponsorship_compassion.end_reason_{name}")
+        return self.filtered(
+            lambda c: c.state == "terminated" and c.end_reason_id in reasons
+        )
+
     def _compute_can_show_on_my_compassion(self):
         """
-        Return if a contract is active or terminated,
+        Return if a contract is active or terminated (unless wrongly activated),
         or if the contract is new (not cancelled and without parent)
         """
+        wrongly_activated = self._filter_wrongly_activated()
         for contract in self:
-            contract.can_show_on_my_compassion = contract.state in [
-                "active",
-                "terminated",
-            ] or (contract.state != "cancelled" and not contract.parent_id)
+            contract.can_show_on_my_compassion = contract not in wrongly_activated and (
+                contract.state in ["active", "terminated"]
+                or (contract.state != "cancelled" and not contract.parent_id)
+            )
 
     def _ensure_first_invoice(self):
         """Bring the contract to waiting and return its earliest open invoice.
