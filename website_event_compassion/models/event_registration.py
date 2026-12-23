@@ -646,7 +646,9 @@ class EventRegistration(models.Model):
                 )
             # Set donation receipt preference
             registration.partner_id.receive_ambassador_receipts = True
-        records.filtered("fundraising")._create_fundraiser_source()
+        records.filtered(
+            lambda r: r.event_id._has_fundraisers()
+        )._create_fundraiser_source()
 
         # check the subtype note by default
         # for all the default follower of a new registration

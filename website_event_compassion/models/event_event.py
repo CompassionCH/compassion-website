@@ -107,11 +107,18 @@ class Event(models.Model):
             self._fundraising_campaign()
         return res
 
+    def _has_fundraisers(self):
+        """The participants raise funds: fundraising activated (a trip) or a
+        peer-to-peer Compassion event (Muskathlon, crowdfunding)."""
+        self.ensure_one()
+        return self.fundraising or self.compassion_event_id._is_peer_to_peer()
+
     def _fundraising_campaign(self):
-        """With fundraising, the event is a campaign and each participant a
+        """With fundraisers, the event is a campaign and each participant a
         source."""
-        self.filtered("fundraising").compassion_event_id._ensure_campaign()
-        self.filtered("fundraising").registration_ids._create_fundraiser_source()
+        events = self.filtered(lambda e: e._has_fundraisers())
+        events.compassion_event_id._ensure_campaign()
+        events.registration_ids._create_fundraiser_source()
 
     def _compute_registration_open(self):
         event_announced = self.env.ref("event.event_stage_announced")

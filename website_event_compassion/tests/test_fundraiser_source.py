@@ -135,3 +135,37 @@ class TestFundraiserSource(TransactionCase):
         contract.ambassador_id = False
         self.assertNotEqual(contract.source_id, other_registration.source_id)
         self.assertTrue(contract._follows_origin("source_id"))
+
+    def test_muskathlon_participants_are_fundraisers(self):
+        """A Muskathlon (peer-to-peer) has fundraisers without the fundraising
+        option, which is for trips."""
+        now = datetime.now()
+        muskathlon = self.env["crm.event.compassion"].create(
+            {
+                "name": "Fundraiser source Muskathlon",
+                "type": "sport",
+                "start_date": now,
+                "end_date": now + timedelta(days=1),
+                "hold_start_date": now.date(),
+                "user_id": self.env.uid,
+            }
+        )
+        event = self.env["event.event"].create(
+            {
+                "name": "Fundraiser source Muskathlon",
+                "date_begin": now,
+                "date_end": now + timedelta(days=1),
+                "compassion_event_id": muskathlon.id,
+            }
+        )
+        self.assertFalse(event.fundraising)
+        registration = self.env["event.registration"].create(
+            {"event_id": event.id, "partner_id": self.fundraiser.id}
+        )
+        self.assertTrue(registration.source_id)
+        contract = self._contract(
+            ambassador_id=self.fundraiser.id, origin_id=muskathlon.origin_id.id
+        )
+        self.assertEqual(contract.registration_id, registration)
+        self.assertEqual(contract.source_id, registration.source_id)
+        self.assertEqual(contract.campaign_id, muskathlon.campaign_id)
