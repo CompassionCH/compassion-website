@@ -24,9 +24,15 @@ class RecurringContract(models.Model):
     @api.depends("ambassador_id.registration_ids", "origin_id.event_id")
     def _compute_registration(self):
         for contract in self:
-            contract.registration_id = contract.ambassador_id.registration_ids.filtered(
-                lambda r, c=contract: r.compassion_event_id == c.origin_id.event_id
+            event = contract.origin_id.event_id
+            registrations = contract.ambassador_id.registration_ids.filtered(
+                lambda r, e=event: e and r.compassion_event_id == e
             )
+            # Registered to several website events of the Compassion event:
+            # one that is not cancelled
+            contract.registration_id = registrations.sorted(
+                lambda r: r.state == "cancel"
+            )[:1]
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -43,8 +49,22 @@ class RecurringContract(models.Model):
     def _source_from_registration(self):
         """A sponsorship brought by a fundraiser gets the source of the
         fundraiser, unless it has a source other than the one of its origin
-        (or unknown)."""
+        (or unknown) or of another fundraiser. Without fundraiser anymore, the
+        source of a former fundraiser goes back to the one of the origin."""
+        fundraiser_sources = (
+            self.env["event.registration"]
+            .with_context(active_test=False)
+            .search([("source_id", "in", self.source_id.ids)])
+            .source_id
+        )
         for contract in self:
             source = contract.registration_id.source_id
-            if source and contract._follows_origin("source_id"):
+            from_fundraiser = contract.source_id in fundraiser_sources
+            if source == contract.source_id or not (
+                from_fundraiser or contract._follows_origin("source_id")
+            ):
+                continue
+            if source:
                 contract.source_id = source
+            elif from_fundraiser:
+                contract._follow_origin("source_id")

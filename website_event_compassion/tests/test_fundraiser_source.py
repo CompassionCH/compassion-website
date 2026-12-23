@@ -103,3 +103,35 @@ class TestFundraiserSource(TransactionCase):
         self.assertEqual(contract.source_id, self.compassion_event.source_id)
         contract.ambassador_id = self.fundraiser
         self.assertEqual(contract.source_id, self.registration.source_id)
+
+    def test_registered_to_two_website_events(self):
+        """Two website events of one Compassion event: the registration not
+        cancelled."""
+        second_event = self.event.copy({"name": "Fundraiser source trip, part 2"})
+        self.registration.action_cancel()
+        second = self.env["event.registration"].create(
+            {"event_id": second_event.id, "partner_id": self.fundraiser.id}
+        )
+        contract = self._contract(ambassador_id=self.fundraiser.id)
+        self.assertEqual(contract.registration_id, second)
+        self.assertEqual(contract.source_id, second.source_id)
+
+    def test_no_registration_without_event(self):
+        origin = self.env["recurring.contract.origin"].create(
+            {"type": "partner", "partner_id": self.fundraiser.id}
+        )
+        contract = self._contract(ambassador_id=self.fundraiser.id, origin_id=origin.id)
+        self.assertFalse(contract.registration_id)
+
+    def test_ambassador_changed(self):
+        other = self.env["res.partner"].create({"name": "Fundraiser source other"})
+        other_registration = self.env["event.registration"].create(
+            {"event_id": self.event.id, "partner_id": other.id}
+        )
+        contract = self._contract(ambassador_id=self.fundraiser.id)
+        contract.ambassador_id = other
+        self.assertEqual(contract.source_id, other_registration.source_id)
+        # No fundraiser anymore: back to the source of the origin
+        contract.ambassador_id = False
+        self.assertNotEqual(contract.source_id, other_registration.source_id)
+        self.assertTrue(contract._follows_origin("source_id"))
