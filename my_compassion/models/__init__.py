@@ -36,6 +36,7 @@ from . import (
     ir_http,
     ir_module_module,
     account_payment_mode,
+    base_partner_merge,
     payment_provider,
     payment_transaction,
     recurring_contract_origin,

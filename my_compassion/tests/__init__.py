@@ -21,5 +21,6 @@ from . import (
     test_recurring_instrument,
     test_signup_confirmation,
     test_theme_apply,
+    test_unverified_signup,
     test_wizard_prices,
 )

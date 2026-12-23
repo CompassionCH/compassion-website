@@ -5762,3 +5762,77 @@ msgstr "Kolla din mejl för att aktivera ditt konto!"
 #: code:addons/my_compassion/controllers/my2_auth_signup.py:0
 msgid "We couldn't create an account with the details you entered. Please contact us if you need help."
 msgstr "Det gick inte att skapa ett konto med uppgifterna du uppgett. Vänligen kontakta oss om du behöver hjälp."
+
+#. module: my_compassion
+#: model:ir.model.fields,field_description:my_compassion.field_website__my2_duplicate_review_user_id
+msgid "Possible Duplicates Reviewer"
+msgstr "Granskare av möjliga dubbletter"
+
+#. module: my_compassion
+#: model:ir.model.fields,help:my_compassion.field_website__my2_duplicate_review_user_id
+msgid ""
+"Gets a to-do when a visitor's sponsorship, made with the email of a known "
+"donor, is confirmed. The visitor always gets a new contact, never the "
+"donor's: this person checks whether it is the same donor. The first website "
+"of the company with a reviewer is used. When none has one, only a note is "
+"left on the new contact."
+msgstr ""
+"Får en uppgift när en besökares fadderskap, tecknat med en känd givares "
+"e-postadress, bekräftas. Besökaren får alltid en ny kontakt, aldrig "
+"givarens: den här personen kontrollerar om det är samma givare. Den första "
+"webbplatsen för företaget som har en granskare används. Om ingen har någon "
+"lämnas bara en anteckning på den nya kontakten."
+
+#. module: my_compassion
+#: model:ir.model.fields,field_description:my_compassion.field_res_partner__my2_duplicate_flagged
+#: model:ir.model.fields,field_description:my_compassion.field_res_users__my2_duplicate_flagged
+msgid "Flagged as a possible duplicate"
+msgstr "Markerad som möjlig dubblett"
+
+#. module: my_compassion
+#: model:ir.model.fields,help:my_compassion.field_res_partner__my2_duplicate_flagged
+#: model:ir.model.fields,help:my_compassion.field_res_users__my2_duplicate_flagged
+msgid ""
+"The staff were told that a visitor used the email of a known donor for this "
+"partner. They are told once."
+msgstr ""
+"Personalen har informerats om att en besökare använde en känd givares "
+"e-postadress för den här partnern. De informeras bara en gång."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid ""
+"A visitor sponsored with the email of %(partners)s. Nothing proves it is "
+"the same person, so no account invitation was sent. Check with them. If it "
+"is, move this contact's sponsorship onto them, into their existing "
+"collection group, then archive this contact. If it is not, send the account "
+"invitation from this contact."
+msgstr ""
+"En besökare tecknade ett fadderskap med e-postadressen till %(partners)s. "
+"Inget bevisar att det är samma person, så ingen inbjudan till ett konto "
+"skickades. Kontrollera med dem. Om det är samma person, flytta den här "
+"kontaktens fadderskap till dem, in i deras befintliga betalningsgrupp, och "
+"arkivera sedan den här kontakten. Om inte, skicka inbjudan till ett konto "
+"från den här kontakten."
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid "Possible duplicate contact"
+msgstr "Möjlig dubblettkontakt"
+
+#. module: my_compassion
+#. odoo-python
+#: code:addons/my_compassion/models/res_partner.py:0
+msgid ""
+"A visitor sponsored with an email that already logs in to MyCompassion, "
+"possibly in another country. Nothing proves it is the same person, and no "
+"second account can be created with this email, so no account invitation was "
+"sent. Check with the sponsor which email they want to use."
+msgstr ""
+"En besökare tecknade ett fadderskap med en e-postadress som redan används "
+"för att logga in på MyCompassion, kanske i ett annat land. Inget bevisar "
+"att det är samma person, och inget andra konto kan skapas med den här "
+"e-postadressen, så ingen inbjudan till ett konto skickades. Kontrollera med "
+"faddern vilken e-postadress som ska användas."
