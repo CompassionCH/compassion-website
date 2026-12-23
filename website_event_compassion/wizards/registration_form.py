@@ -17,7 +17,6 @@ class RegistrationForm(models.TransientModel):
     receive_ambassador_receipts = fields.Boolean(
         related="registration_id.partner_id.receive_ambassador_receipts",
         readonly=False,
-        default=False,
     )
     passport = fields.Binary(string="Passport")
     criminal_record = fields.Binary(string="Criminal Record")
@@ -25,6 +24,13 @@ class RegistrationForm(models.TransientModel):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """The forms of the participant (profile, passport, criminal record) all
+        create this record. A browser doesn't send an unticked box: the receipts
+        are refused when they are missing from the profile form, the only one
+        with a profile name, and left as they are by the other forms."""
+        for vals in vals_list:
+            if "profile_name" in vals:
+                vals.setdefault("receive_ambassador_receipts", False)
         forms = super().create(vals_list)
         for form in forms:
             docs_to_save = {}
