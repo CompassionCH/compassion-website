@@ -532,7 +532,8 @@ class MyCompassionDonationsController(CustomerPortal):
         """
         donation_types = ["fund"] if request.env.user._is_public() else ["gift", "fund"]
         products = request.website._my2_donation_products(
-            [("my_compassion_donation_type", "in", donation_types)]
+            [("my_compassion_donation_type", "in", donation_types)],
+            order="website_sequence",
         )
 
         sponsorships = self._get_gift_eligible_sponsorships(request.env.user.partner_id)
