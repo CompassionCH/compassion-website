@@ -236,7 +236,8 @@ class MyCompassionChildrenController(http.Controller):
                     s.amount::text AS amount,
                     COALESCE(rc.name, %(default_currency)s) AS currency_name,
                     COALESCE(gt.gmc_gift_type, '') || '|' || COALESCE(gt.gmc_sponsorship_gift_type, '') AS metadata,
-                    s.create_date AS event_date,
+                    -- gifts imported from an older system have no create_date
+                    COALESCE(s.create_date, s.gift_date) AS event_date,
                     CASE
                         WHEN gt.gmc_sponsorship_gift_type = 'Birthday' THEN %(title_gift_bday)s
                         WHEN gt.gmc_sponsorship_gift_type = 'General' THEN %(title_gift_general)s
