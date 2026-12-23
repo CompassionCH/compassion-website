@@ -267,7 +267,7 @@ class Partner(models.Model):
 
     def has_unread_correspondence(self):
         """
-        Check if the partner has at least one unread correspondence.
+        Check if the partner has an unread letter of the last month.
         """
 
         writable_child_ids = self.sponsorship_ids.child_id.filtered(
@@ -280,6 +280,9 @@ class Partner(models.Model):
                 [
                     ("partner_id", "=", self.id),
                     ("email_read", "=", False),
+                    # as on the letters page: not a letter still in process
+                    ("is_published", "=", True),
+                    ("status_date", ">=", fields.Datetime.now() - timedelta(days=30)),
                     ("child_id", "in", writable_child_ids),
                     ("direction", "=", "Beneficiary To Supporter"),
                 ],
