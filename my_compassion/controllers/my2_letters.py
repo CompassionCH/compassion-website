@@ -221,6 +221,9 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
 
         try:
             self._check_sponsored_child_access(child)
+            # Otherwise the form would silently select another child
+            if child and not child.can_i_write_letter:
+                raise AccessError(_("You cannot write to this child."))
         except AccessError:
             return request.redirect("/my2/children/")
         # Retrieve the letter templates
@@ -366,6 +369,9 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
             child_id = int(post.get("child_id"))
             child = request.env["compassion.child"].browse(child_id)
             self._check_sponsored_child_access(child)
+            # The sponsorship may have ended since the page was opened (T3293)
+            if not child.can_i_write_letter:
+                raise AccessError(_("You cannot write to this child."))
             template_id = int(post.get("template_id"))
         except (AccessError, ValueError, TypeError) as e:
             _logger.warning(
@@ -461,6 +467,8 @@ class MyCompassionCorrespondenceController(MyCompassionChildrenController):
                 .browse(int(post.get("generator_id")))
             )
             generator.ensure_one()
+            if not generator.child_id.can_i_write_letter:
+                raise AccessError(_("You cannot write to this child."))
         except (AccessError, ValueError, TypeError) as e:
             _logger.warning(
                 "Failed to launch letter generation for post %s: %s", post, e

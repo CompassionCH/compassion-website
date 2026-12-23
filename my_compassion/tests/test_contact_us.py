@@ -23,10 +23,13 @@ class TestContactUs(HttpCase):
         cls.website = cls.env.ref("my_compassion.my2_website")
         cls.website.domain = cls.base_url()
 
-        cls.title = cls.env["res.partner.title"].search(
-            [("is_shown_on_public_forms", "=", True)], order="shortcut asc", limit=1
+        titles = cls.env["res.partner.title"]
+        titles.search([("is_shown_on_public_forms", "=", True)]).write(
+            {"is_shown_on_public_forms": False}
         )
-        assert cls.title, "the database needs a title published on the public forms"
+        cls.title = titles.create(
+            {"name": "Doctor", "shortcut": "Dr", "is_shown_on_public_forms": True}
+        )
 
         cls.token = uuid4().hex[:12]
         cls.known_email = f"camille.rochat+{cls.token}@example.org"

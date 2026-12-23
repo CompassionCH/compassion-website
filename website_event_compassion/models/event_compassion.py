@@ -358,9 +358,3 @@ class EventCompassion(models.Model):
     def onchange_event_type_id(self):
         if self.event_type_id.compassion_event_type:
             self.type = self.event_type_id.compassion_event_type
-
-    def _notify_get_action_link(self, link_type, **kwargs):
-        # Avoids the notifications to point to website url
-        base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
-        link = super()._notify_get_action_link(link_type, **kwargs)
-        return link.replace(self.get_base_url(), base_url)

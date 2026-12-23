@@ -14,6 +14,7 @@ from . import (
     test_gift_limits_currency,
     test_legal_routes,
     test_multicompany,
+    test_my2_website_views,
     test_old_confirmation_links,
     test_public_fund_donation,
     test_reapply_translations,

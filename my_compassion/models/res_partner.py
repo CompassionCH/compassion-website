@@ -213,6 +213,17 @@ class Partner(models.Model):
                 exc_info=True,
             )
 
+    def get_base_url(self):
+        # Sponsors and donors get MyCompassion links (signup, password reset).
+        self.ensure_one()
+        if not self.user_ids or any(self.mapped("user_ids.share")):
+            external_url = (
+                self.env["ir.config_parameter"].sudo().get_param("web.external.url")
+            )
+            if external_url:
+                return external_url
+        return super().get_base_url()
+
     def get_portal_sponsorships(self, states=None):
         """Portal sponsorships, with grace handling for child departures.
 
@@ -373,10 +384,10 @@ class Partner(models.Model):
         sbc_compassion correspondence.create_commkit()).
         """
         for partner in self:
+            sponsorships = partner.sponsorship_ids
+            sponsorships -= sponsorships._filter_wrongly_activated()
             partner.is_writer = bool(
-                partner.sponsorship_ids.with_context(
-                    allow_during_suspension=True
-                ).filtered_domain(
+                sponsorships.with_context(allow_during_suspension=True).filtered_domain(
                     [
                         ("can_write_letter_grace", "=", True),
                         "|",

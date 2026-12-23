@@ -123,7 +123,11 @@ class CompassionChild(models.Model):
 
         # A cancelled/draft duplicate must not shadow the live sponsorship: the
         # sort is stable, so the newest live contract wins over a newer dead one.
-        sponsorships = sponsorships.sorted(lambda s: s.state in ("cancelled", "draft"))
+        # Wrongly activated ones come in between.
+        wrongly_activated = sponsorships._filter_wrongly_activated()
+        sponsorships = sponsorships.sorted(
+            lambda s: (s.state in ("cancelled", "draft"), s in wrongly_activated)
+        )
 
         # Map the latest sponsorship for each child
         latest_sponsorships = {}
@@ -146,9 +150,13 @@ class CompassionChild(models.Model):
         partner = self.env.user.partner_id
         for child in self:
             sponsorship = child.my_sponsorship_id
-            child.can_i_write_letter = sponsorship.can_write_letter_grace and (
-                partner == sponsorship.correspondent_id
-                or partner.portal_sponsorships == "all_info"
+            child.can_i_write_letter = (
+                sponsorship.can_write_letter_grace
+                and not sponsorship._filter_wrongly_activated()
+                and (
+                    partner == sponsorship.correspondent_id
+                    or partner.portal_sponsorships == "all_info"
+                )
             )
 
     @api.depends_context("uid")
@@ -157,7 +165,9 @@ class CompassionChild(models.Model):
         for child in self:
             sponsorship = child.my_sponsorship_id
             child.can_i_make_gift = (
-                sponsorship.can_make_gift and partner == sponsorship.partner_id
+                sponsorship.can_make_gift
+                and not sponsorship._filter_wrongly_activated()
+                and partner == sponsorship.partner_id
             )
 
     def _compute_website_url(self):
@@ -451,4 +461,7 @@ class CompassionChild(models.Model):
             )
         if website:
             return website.domain
-        return super().get_base_url()
+        external_url = (
+            self.env["ir.config_parameter"].sudo().get_param("web.external.url")
+        )
+        return external_url or super().get_base_url()

@@ -4,6 +4,10 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.tests import tagged
 
+from ..models.my2_new_sponsorship_wizard import (
+    FAST_CHECKOUT_STEP,
+    WAP_FAST_CHECKOUT_STEP,
+)
 from .common import DigitalSeamCase
 
 
@@ -63,7 +67,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "partner_id": partner.id,
                 "amount": 100,
                 "currency_id": contract.company_id.currency_id.id,
@@ -77,11 +81,14 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
 
     def test_public_flows_run_the_fast_checkout_step(self):
         wizard_model = self.env["new.sponsorship.wizard"]
-        fast_step = "my_compassion.new_sponsorship_wizard_step_fast_checkout"
-        for sponsorship_type in ("standard", "write_and_pray"):
+        steps = {
+            "standard": FAST_CHECKOUT_STEP,
+            "write_and_pray": WAP_FAST_CHECKOUT_STEP,
+        }
+        for sponsorship_type, fast_step in steps.items():
             with self.subTest(sponsorship_type=sponsorship_type):
                 public = wizard_model._get_step_xmlids(sponsorship_type, True)
-                self.assertEqual(public[0], fast_step)
+                self.assertEqual(public, [fast_step])
                 self.assertNotIn(
                     "my_compassion.new_sponsorship_wizard_step_user_details",
                     public,
@@ -92,15 +99,14 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
                 )
                 # a logged-in sponsor is already identified: untouched
                 logged_in = wizard_model._get_step_xmlids(sponsorship_type, False)
-                self.assertNotIn(fast_step, logged_in)
+                self.assertTrue(set(steps.values()).isdisjoint(logged_in))
                 self.assertEqual(
                     logged_in,
                     wizard_model.STEPS_CONFIGS[sponsorship_type]["logged_in"],
                 )
 
     def test_details_deferred_only_for_the_fast_checkout(self):
-        child = self.env["compassion.child"].search([], limit=1)
-        self.assertTrue(child, "the database needs a child")
+        child = self._make_child()
         public = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -119,7 +125,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
         self.assertFalse(logged_in.details_deferred)
 
     def test_placeholder_only_when_no_name_was_given(self):
-        child = self.env["compassion.child"].search([], limit=1)
+        child = self._make_child()
         wizard = self.env["new.sponsorship.wizard"].create(
             {
                 "sponsorship_type": "standard",
@@ -174,7 +180,7 @@ class TestFastCheckoutPlumbing(DigitalSeamCase):
         tx = self.env["payment.transaction"].create(
             {
                 "provider_id": provider.id,
-                "payment_method_id": self.env["payment.method"].search([], limit=1).id,
+                "payment_method_id": self.env.ref("payment.payment_method_unknown").id,
                 "partner_id": partner.id,
                 "amount": invoice.amount_residual,
                 "currency_id": invoice.currency_id.id,
