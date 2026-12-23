@@ -156,8 +156,12 @@ class AccountMove(models.Model):
     @api.model
     def _my2_bank_donation_domain(self):
         """Lines of a journal entry that are a donation received by bank
-        transfer (credited to a product, from a bank statement line)."""
+        transfer (credited to a product, from a bank statement line).
+
+        The lines on a receivable account are left out: they hold the product
+        too, but settle an invoice, which the history lists once it is paid."""
         return [
+            ("account_id.account_type", "!=", "asset_receivable"),
             ("credit", ">", 0),
             ("product_id", "!=", False),
             ("statement_line_id", "!=", False),

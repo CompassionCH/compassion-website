@@ -7,6 +7,7 @@ from . import (
     test_digital_seam,
     test_donation_product_company,
     test_donation_flow,
+    test_donation_history,
     test_fast_checkout,
     test_fast_checkout_details,
     test_fast_checkout_page,
