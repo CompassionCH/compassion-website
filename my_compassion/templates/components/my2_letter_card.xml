@@ -19,23 +19,27 @@
     <div
       t-attf-class="position-relative d-flex shadow rounded-4 h-100 {{'bg-high-green' if is_from_supporter else 'bg-high-blue'}}"
     >
+      <!-- The whole card opens the letter; the menu stays above this link.
+           Inline, because the JS bundle loads after the page: an early click
+           must also show the loading and ignore the next clicks. -->
+      <a
+        class="stretched-link js_open_letter"
+        t-attf-href="/b2s_image?id={{letter.uuid}}&amp;disposition=inline&amp;file_type=pdf"
+        aria-label="Letter preview"
+        onclick="if (event.ctrlKey || event.metaKey || event.shiftKey) return true; if (this.parentElement.classList.contains('is-opening')) return false; this.parentElement.classList.add('is-opening');"
+      />
       <!-- Icon at the left -->
       <div>
         <div
           id="envelope-{{ letter.uuid }}"
           t-attf-class="ms-2 mt-4 my2-envelope {{ 'already-read' if letter.email_read else '' }} {{ 'envelope--green' if is_from_supporter else 'envelope--blue' }}"
-          t-attf-href="/b2s_image?id={{letter.uuid}}&amp;disposition=inline&amp;file_type=pdf"
-          t-att-data-letter-id="letter.id"
-          t-att-data-letter-read="letter.email_read"
-          t-att-data-letter-uuid="letter.uuid"
-          data-bs-target="_blank"
         >
           <div class="env-body" />
           <div class="env-letter">
             <!-- Letter preview: a lightweight first-page IMAGE, not the PDF.
                  The src is carried in data-src and promoted by
                  my2_child_letters.js (IntersectionObserver) only when the card
-                 nears the viewport. Unread letters open the full PDF on click. -->
+                 nears the viewport. -->
             <div class="iframe-container">
               <t t-if="letter.email_read">
                 <img
@@ -65,7 +69,7 @@
             </t>
           </div>
           <!-- Dots button & dropdown menu -->
-          <div class="dropdown">
+          <div class="dropdown letter-card-menu">
             <button
               t-attf-class="btn btn-link p-0 border-0 {{'text-low-green' if is_from_supporter else 'text-low-blue'}}"
               type="button"
