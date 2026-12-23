@@ -358,3 +358,16 @@ class EventCompassion(models.Model):
     def onchange_event_type_id(self):
         if self.event_type_id.compassion_event_type:
             self.type = self.event_type_id.compassion_event_type
+
+    def _is_peer_to_peer(self):
+        """The participants of a trip with fundraising raise funds on their page."""
+        return (
+            super()._is_peer_to_peer()
+            or self.odoo_event_id.fundraising
+            or bool(
+                self.env["event.event"].search_count(
+                    [("compassion_event_id", "=", self.id), ("fundraising", "=", True)],
+                    limit=1,
+                )
+            )
+        )
