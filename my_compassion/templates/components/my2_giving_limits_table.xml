@@ -53,7 +53,7 @@
           <t
             t-set="cells"
             t-value="[
-                                        limit.gift_type_id.name
+                                        limit._my2_gift_name()
                                         + limit.get_gift_frequency_indicator()
                                         for limit in limits
                                     ]"

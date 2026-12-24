@@ -778,12 +778,13 @@ class MyCompassionDonationsController(CustomerPortal):
 
     @staticmethod
     def _my2_gift_limits():
-        """The gift limits of the website: one per gift type, in the
+        """The gift limits of the website: one per gift, in the
         currency of the website's company when it has its own."""
         return (
             request.env["gift.threshold.settings"]
             .sudo()
             ._get_rules(request.website.company_id.currency_id)
+            ._my2_unique_names()
         )
 
     def _get_gift_eligible_sponsorships(self, partner):

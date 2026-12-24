@@ -32,6 +32,7 @@ from . import (
     my2_website_route,
     compassion_child,
     contracts,
+    gift_threshold_settings,
     ir_binary,
     ir_http,
     ir_module_module,
