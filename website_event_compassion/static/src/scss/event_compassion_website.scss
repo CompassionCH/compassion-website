@@ -347,15 +347,21 @@ $o-event-error: #a50f25;
   color: var(--o-color-2);
 }
 
+/* Both variable names: the websites' compiled Bootstrap grid (e.g.
+   theme_muskathlon) reads --gutter-x/--gutter-y, not --bs-gutter-x/-y. */
 .o_event_participants_grid {
   --bs-gutter-x: 28px;
   --bs-gutter-y: 28px;
+  --gutter-x: 28px;
+  --gutter-y: 28px;
 }
 
 @media (max-width: 767.98px) {
   .o_event_participants_grid {
     --bs-gutter-x: 16px;
     --bs-gutter-y: 16px;
+    --gutter-x: 16px;
+    --gutter-y: 16px;
   }
 }
 
