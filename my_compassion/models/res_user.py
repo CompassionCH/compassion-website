@@ -33,6 +33,13 @@ class ResUsers(models.Model):
                 raise
             return users.action_reset_password()
 
+    def get_base_url(self):
+        # Odoo's own account emails (welcome, password changed) link to this url:
+        # portal users must not land on the backend domain.
+        if len(self) == 1 and self.share:
+            return self.partner_id.get_base_url()
+        return super().get_base_url()
+
     def _find_and_replace_partner_async(self, user_id, email):
         """Asynchronously find an existing partner by email and link it to the user,
         removing the default partner (created in the signup) if necessary.
