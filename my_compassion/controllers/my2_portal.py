@@ -60,7 +60,7 @@ class MyCompassionPortal(CustomerPortal):
                 )
             return {"errors": {"password": {"old": msg}}}
         except UserError as e:
-            return {"errors": {"password": e.name}}
+            return {"errors": {"password": e.args[0]}}
 
         new_token = request.env.user._compute_session_token(request.session.sid)
         request.session.session_token = new_token
